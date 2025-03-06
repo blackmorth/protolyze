@@ -12,7 +12,11 @@ jobs:
     
     strategy:
       matrix:
-        php-version: [8.0, 8.1, 8.2]
+        php-version: [8.0, 8.1, 8.2, 8.3, "8.4"]
+        # PHP 8.4 est encore expérimental, cette configuration pourrait nécessiter des ajustements
+      
+      # Permettre aux tests PHP 8.4 d'échouer sans faire échouer tout le workflow
+      fail-fast: false
         
     steps:
     - uses: actions/checkout@v3
@@ -23,21 +27,25 @@ jobs:
         php-version: ${{ matrix.php-version }}
         extensions: xdebug
         coverage: xdebug
+      continue-on-error: ${{ matrix.php-version == '8.4' }}
     
     - name: Validation de composer.json
       run: composer validate --strict
     
     - name: Installation des dépendances
       run: composer install --prefer-dist --no-progress
+      continue-on-error: ${{ matrix.php-version == '8.4' }}
     
     - name: Exécution des tests
       run: vendor/bin/phpunit --coverage-clover=coverage.xml
+      continue-on-error: ${{ matrix.php-version == '8.4' }}
       
     - name: Envoi des résultats de couverture à Codecov
       uses: codecov/codecov-action@v3
       with:
         file: ./coverage.xml
         fail_ci_if_error: false
+      continue-on-error: ${{ matrix.php-version == '8.4' }}
   
   lint:
     runs-on: ubuntu-latest
