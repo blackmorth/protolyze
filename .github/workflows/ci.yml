@@ -1,0 +1,84 @@
+name: Protolyze CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        php-version: [8.0, 8.1, 8.2]
+        
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Configuration de PHP ${{ matrix.php-version }}
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: ${{ matrix.php-version }}
+        extensions: xdebug
+        coverage: xdebug
+    
+    - name: Validation de composer.json
+      run: composer validate --strict
+    
+    - name: Installation des dépendances
+      run: composer install --prefer-dist --no-progress
+    
+    - name: Exécution des tests
+      run: vendor/bin/phpunit --coverage-clover=coverage.xml
+      
+    - name: Envoi des résultats de couverture à Codecov
+      uses: codecov/codecov-action@v3
+      with:
+        file: ./coverage.xml
+        fail_ci_if_error: false
+  
+  lint:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Configuration de PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: 8.1
+        tools: cs2pr
+    
+    - name: Installation des dépendances
+      run: composer install --prefer-dist --no-progress
+    
+    - name: Vérification du style de code PHP_CodeSniffer
+      run: |
+        composer require --dev squizlabs/php_codesniffer
+        vendor/bin/phpcs --standard=PSR12 --report=checkstyle src tests | cs2pr
+  
+  docs:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Configuration de PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: 8.1
+    
+    - name: Installation des dépendances
+      run: composer install --prefer-dist --no-progress
+    
+    - name: Génération de la documentation
+      run: php bin/generate-docs.php
+    
+    - name: Déploiement de la documentation sur GitHub Pages
+      if: github.ref == 'refs/heads/main'
+      uses: JamesIves/github-pages-deploy-action@v4
+      with:
+        folder: docs
+        branch: gh-pages 
