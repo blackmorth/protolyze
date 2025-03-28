@@ -10,7 +10,7 @@ class LexerException extends \Exception
         int $position,
         string $snippet = '',
         int $code = 0,
-        \Throwable $previous = null
+        ?\Throwable $previous = null
     ) {
         $formattedMessage = sprintf(
             "%s at line %d, position %d%s",

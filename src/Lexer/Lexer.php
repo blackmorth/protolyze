@@ -3,35 +3,20 @@
 namespace Protolyze\Lexer;
 
 use Protolyze\Exception\LexerException;
+use Protolyze\SIP\SipMethod;
 
 class Lexer
 {
-    private string $input;
     private int $position = 0;
     private int $line = 1;
     private int $length;
-    
-    // États du lexer
-    private const STATE_START = 0;           // État initial
-    private const STATE_REQUEST_LINE = 1;    // Analyse de la ligne de requête
-    private const STATE_STATUS_LINE = 2;     // Analyse de la ligne de statut
-    private const STATE_HEADERS = 3;         // Analyse des en-têtes
-    private const STATE_BODY = 4;            // Analyse du corps du message
-    
-    // Méthodes SIP standard
-    private const SIP_METHODS = [
-        'INVITE', 'ACK', 'BYE', 'CANCEL', 'OPTIONS', 'REGISTER',
-        'PRACK', 'SUBSCRIBE', 'NOTIFY', 'PUBLISH', 'INFO', 'REFER',
-        'MESSAGE', 'UPDATE'
-    ];
-    
+
     private LexerState $state = LexerState::START;
     private int $currentHeaderPart = 0; // 0 = nom, 1 = valeur
     private bool $emptyLineFound = false;
     
-    public function __construct(string $input)
+    public function __construct(private readonly string $input)
     {
-        $this->input = $input;
         $this->length = strlen($input);
     }
     
@@ -44,7 +29,11 @@ class Lexer
     public function tokenize(): array
     {
         $tokens = [];
-        
+
+        if ($this->length === 0) {
+            return $tokens;
+        }
+
         try {
             while ($this->position < $this->length) {
                 $token = $this->nextToken();
@@ -65,8 +54,8 @@ class Lexer
             }
             throw $e;
         }
-        
-        return $tokens;
+
+        return !empty($tokens) ? $tokens : [];
     }
     
     /**
@@ -130,22 +119,40 @@ class Lexer
      */
     private function handleStateTransition(): void
     {
-        // Détection d'une ligne vide (transition vers le corps du message)
-        if ($this->state === LexerState::HEADERS && $this->match("\r\n")) {
-            $this->emptyLineFound = true;
-            $this->state = LexerState::BODY;
-            $this->position += 2; // Consommer le deuxième CRLF
-            $this->line++;
-        } else if ($this->state === LexerState::START) {
-            // Si nous sommes encore dans l'état de départ après un CRLF, nous sommes dans les en-têtes
+        // Si nous sommes dans l'état START, nous passons à l'analyse de la première ligne
+        if ($this->state === LexerState::START) {
+            // Déterminer s'il s'agit d'une requête ou d'une réponse
+            $firstChar = $this->position < $this->length ? $this->current() : null;
+
+            if ($firstChar === 'S') {
+                $this->state = LexerState::STATUS_LINE;
+            } else {
+                $this->state = LexerState::REQUEST_LINE;
+            }
+            return;
+        }
+
+        // Si nous sommes en train d'analyser une ligne de requête/statut et rencontrons un CRLF,
+        // nous passons à l'analyse des en-têtes
+        if ($this->state === LexerState::REQUEST_LINE || $this->state === LexerState::STATUS_LINE) {
             $this->state = LexerState::HEADERS;
-        } else if ($this->state === LexerState::REQUEST_LINE || $this->state === LexerState::STATUS_LINE) {
-            // Après la ligne de début, on passe aux en-têtes
-            $this->state = LexerState::HEADERS;
-            $this->currentHeaderPart = 0;
-        } else if ($this->state === LexerState::HEADERS) {
-            // Nouveau header
-            $this->currentHeaderPart = 0;
+            $this->currentHeaderPart = 0;  // On commence par un nom d'en-tête
+            return;
+        }
+
+        // Si nous sommes dans les en-têtes
+        if ($this->state === LexerState::HEADERS) {
+            // Si nous venons de traiter une valeur d'en-tête, nous revenons au nom pour le prochain en-tête
+            if ($this->currentHeaderPart === 1) {
+                $this->currentHeaderPart = 0;
+            }
+
+            // Si nous trouvons une ligne vide (CRLF juste après un autre CRLF),
+            // nous passons au corps du message
+            if ($this->match("\r\n", $this->position - 2)) {  // Vérifier si les 2 caractères précédant le CRLF actuel étaient aussi un CRLF
+                $this->state = LexerState::BODY;
+                $this->emptyLineFound = true;
+            }
         }
     }
     
@@ -161,8 +168,8 @@ class Lexer
         $value = substr($this->input, $start, $this->position - $start);
         
         // Déterminer si c'est une méthode SIP ou une version SIP
-        if (in_array($value, self::SIP_METHODS)) {
-            $this->state = LexerState::REQUEST_LINE;
+        if (SipMethod::isValid($value)) {
+                $this->state = LexerState::REQUEST_LINE;
             return new Token(TokenType::METHOD, $value, $start, $this->line);
         } else if (strtoupper(substr($value, 0, 3)) === 'SIP') {
             $this->state = LexerState::STATUS_LINE;
@@ -240,29 +247,29 @@ class Lexer
     private function processHeaderToken(): Token
     {
         $start = $this->position;
-        
+
         if ($this->currentHeaderPart === 0) {
             // Nom de l'en-tête
             while (
-                $this->position < $this->length && 
-                $this->current() !== ':' && 
+                $this->position < $this->length &&
+                $this->current() !== ':' &&
                 !($this->current() === "\r" && $this->peek() === "\n")
             ) {
                 $this->position++;
             }
-            
+
             $value = substr($this->input, $start, $this->position - $start);
-            
+
             // Vérifier que le nom de l'en-tête n'est pas vide
             if (trim($value) === '') {
                 throw new LexerException(
-                    "Nom d'en-tête vide", 
-                    $this->line, 
-                    $start, 
+                    "Nom d'en-tête vide",
+                    $this->line,
+                    $start,
                     "près de \"" . $this->getContextSnippet() . "\""
                 );
             }
-            
+
             return new Token(TokenType::HEADER_NAME, $value, $start, $this->line);
         } else {
             // Valeur de l'en-tête
@@ -282,10 +289,10 @@ class Lexer
         $start = $this->position;
         $this->position = $this->length; // On consomme tout le reste du message
         $value = substr($this->input, $start);
-        
+
         return new Token(TokenType::BODY, $value, $start, $this->line);
     }
-    
+
     /**
      * Lit les caractères jusqu'à ce qu'un espace blanc ou un délimiteur soit trouvé
      */
@@ -318,12 +325,10 @@ class Lexer
      */
     private function current(): string
     {
-        if ($this->position >= $this->length) {
-            return '';
-        }
-        return $this->input[$this->position];
+        return $this->position < $this->length ? $this->input[$this->position] : '';
     }
-    
+
+
     /**
      * Récupère le caractère à une position relative à la position actuelle
      */
@@ -344,10 +349,10 @@ class Lexer
         if ($this->position + $len > $this->length) {
             return false;
         }
-        
+
         return substr($this->input, $this->position, $len) === $pattern;
     }
-    
+
     /**
      * Récupère un extrait du contexte autour de la position actuelle pour les messages d'erreur
      */

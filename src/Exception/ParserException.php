@@ -6,11 +6,11 @@ class ParserException extends \Exception
 {
     public function __construct(
         string $message,
-        int $line,
-        int $position,
+        int $line = 0,
+        int $position = 0,
         string $token = '',
         int $code = 0,
-        \Throwable $previous = null
+        ?\Throwable $previous = null
     ) {
         $formattedMessage = sprintf(
             "%s à la ligne %d, position %d%s",

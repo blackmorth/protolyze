@@ -3,6 +3,8 @@
 namespace Protolyze\Parser\AST;
 
 use Protolyze\Visitor\VisitorInterface;
+use Protolyze\SIP\SipResponseCode;
+
 
 /**
  * Représente une ligne de statut SIP (ex: SIP/2.0 200 OK)
@@ -11,12 +13,12 @@ class StatusLineNode implements Node
 {
     /**
      * @param string $version Version SIP (généralement "SIP/2.0")
-     * @param int $statusCode Code de statut (200, 404, etc.)
+     * @param SipResponseCode $statusCode Code de statut (200, 404, etc.)
      * @param string $reasonPhrase Phrase de raison (OK, Not Found, etc.)
      */
     public function __construct(
         public readonly string $version,
-        public readonly int $statusCode,
+        public readonly SipResponseCode $statusCode,
         public readonly string $reasonPhrase
     ) {
     }
@@ -29,6 +31,7 @@ class StatusLineNode implements Node
         if ($visitor instanceof VisitorInterface) {
             return $visitor->visitStatusLine($this);
         }
+
         return null;
     }
 }

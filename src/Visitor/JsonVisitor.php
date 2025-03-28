@@ -66,7 +66,7 @@ class JsonVisitor implements VisitorInterface
     {
         return [
             'version' => $node->version,
-            'status_code' => $node->statusCode,
+            'status_code' => $node->statusCode->value,
             'reason_phrase' => $node->reasonPhrase
         ];
     }

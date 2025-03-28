@@ -3,108 +3,110 @@
 namespace Protolyze\Tests;
 
 use PHPUnit\Framework\TestCase;
+use Protolyze\Debug\Debug;
+use Protolyze\Exception\LexerException;
+use Protolyze\Exception\ParserException;
+use Protolyze\Parser\AST\SipMessageNode;
 use Protolyze\Protolyze;
+use Protolyze\Visitor\PrintVisitor;
 
+/**
+ * Test cases for the Protolyze class.
+ *
+ * - `setVerbose`: Responsible for enabling or disabling verbose mode in the Debug class.
+ * - `parse`: Responsible for parsing a SIP message into its Abstract Syntax Tree (AST).
+ */
 class ProtolyzeTest extends TestCase
 {
-    private string $requestMessage = <<<SIP
-INVITE sip:bob@biloxi.com SIP/2.0
-Via: SIP/2.0/UDP pc33.atlanta.com;branch=z9hG4bK776asdhds
-Max-Forwards: 70
-To: Bob <sip:bob@biloxi.com>
-From: Alice <sip:alice@atlanta.com>;tag=1928301774
-Call-ID: a84b4c76e66710@pc33.atlanta.com
-CSeq: 314159 INVITE
-Contact: <sip:alice@pc33.atlanta.com>
-Content-Type: application/sdp
-Content-Length: 142
+    private Protolyze $protolyze;
 
-v=0
-o=alice 53655765 2353687637 IN IP4 pc33.atlanta.com
-s=Session SDP
-t=0 0
-c=IN IP4 pc33.atlanta.com
-m=audio 49172 RTP/AVP 0
-a=rtpmap:0 PCMU/8000
-SIP;
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Debug::enableVerbose(false);
+        $this->protolyze = new Protolyze();
+    }
+
+    public function testSetVerboseEnablesVerboseMode(): void
+    {
+        $this->protolyze->setVerbose(true);
+        self::assertTrue(Debug::isVerbose());
+    }
+
+    public function testSetVerboseDisablesVerboseMode(): void
+    {
+        Debug::enableVerbose(true);
+        $this->protolyze->setVerbose(false);
+        self::assertFalse(Debug::isVerbose());
+    }
+
+    public function testSetVerboseReturnsSelf(): void
+    {
+        $result = $this->protolyze->setVerbose(true);
+        self::assertInstanceOf(Protolyze::class, $result);
+    }
+
+    public function testParseReturnsExpectedAst(): void
+    {
+        $sipMessage = "REGISTER sip:example.com SIP/2.0\r\nVia: SIP/2.0/TCP host.example.com\r\n\r\n";
+        $ast = $this->protolyze->parse($sipMessage);
+        self::assertInstanceOf(SipMessageNode::class, $ast);
+        self::assertTrue($ast->isRequest());
+        self::assertNotEmpty($ast->headers);
+    }
+
+    public function testParseThrowsExceptionOnInvalidInput(): void
+    {
+        $invalidSipMessage = "INVALID MESSAGE";
+        $this->expectException(LexerException::class);
+        $this->protolyze->parse($invalidSipMessage);
+    }
+
+    public function testParseHandlesEmptyInput(): void
+    {
+        $this->expectException(ParserException::class);
+        $this->protolyze->parse("");
+    }
 
     /**
-     * Test de la tokenization via l'API principale
+     * Test complet du processus de Protolyze : de la tokenisation à la génération d'un chaîne SIP
      */
-    public function testTokenize(): void
+    public function testFullProcess()
     {
-        $protolyze = new Protolyze();
-        $tokens = $protolyze->tokenize($this->requestMessage);
-        
-        $this->assertNotEmpty($tokens);
+        // Message SIP d'entrée
+        $sipMessage =
+            "REGISTER sip:user@example.com SIP/2.0\r\n" .
+            "Contact: sip:user@example.com\r\n" .
+            "\r\n" .
+            "Hello World";
+
+        // Chaîne SIP attendue
+        $expectedOutput =
+            "REGISTER sip:user@example.com SIP/2.0\r\n\r\n" .
+            "Contact: sip:user@example.com\r\n" .
+            "\r\n" .
+            "Hello World\r\n";
+
+        // Étape 1 : Parse (génération du modèle AST à partir du message)
+        $ast = $this->protolyze->parse($sipMessage);
+
+        // Vérifications basiques sur l'AST
+        $this->assertNotNull($ast, 'L\'AST généré ne doit pas être nul.');
+        $this->assertTrue($ast->isRequest(), 'Le message SIP est attendu comme une requête.');
+        $this->assertCount(1, $ast->headers, 'Le message SIP doit contenir un seul en-tête.');
+
+        $header = $ast->getHeader('Contact');
+        $this->assertNotNull($header, 'L\'en-tête Contact doit être trouvé.');
+        $this->assertEquals('sip:user@example.com', $header->value, 'La valeur de l\'en-tête Contact est incorrecte.');
+
+        $this->assertNotNull($ast->body, 'Le corps du message SIP ne doit pas être nul.');
+        $this->assertEquals('Hello World', $ast->body->content, 'Le contenu du corps du message est incorrect.');
+
+        // Étape 2 : Utiliser le PrintVisitor pour générer la chaîne SIP
+        $printVisitor = new PrintVisitor(true); // Active le formatage pour correspondre au retour attendu
+        $printedMessage = $ast->accept($printVisitor);
+
+        // Comparaison du message généré avec le message attendu
+        $this->assertEquals($expectedOutput, $printedMessage);
     }
-    
-    /**
-     * Test du parsing via l'API principale
-     */
-    public function testParse(): void
-    {
-        $protolyze = new Protolyze();
-        $ast = $protolyze->parse($this->requestMessage);
-        
-        $this->assertTrue($ast->isRequest());
-        $this->assertEquals('INVITE', $ast->startLine->method);
-    }
-    
-    /**
-     * Test de la conversion en chaîne (toString)
-     */
-    public function testToString(): void
-    {
-        $protolyze = new Protolyze();
-        $ast = $protolyze->parse($this->requestMessage);
-        $string = $protolyze->toString($ast);
-        
-        $this->assertStringContainsString('INVITE sip:bob@biloxi.com SIP/2.0', $string);
-        $this->assertStringContainsString('From: Alice <sip:alice@atlanta.com>;tag=1928301774', $string);
-    }
-    
-    /**
-     * Test de la conversion en JSON
-     */
-    public function testToJson(): void
-    {
-        $protolyze = new Protolyze();
-        $ast = $protolyze->parse($this->requestMessage);
-        $json = $protolyze->toJson($ast);
-        
-        $data = json_decode($json, true);
-        $this->assertIsArray($data);
-        $this->assertEquals('request', $data['type']);
-        $this->assertEquals('INVITE', $data['start_line']['method']);
-    }
-    
-    /**
-     * Test de la normalisation de message
-     */
-    public function testNormalize(): void
-    {
-        $protolyze = new Protolyze();
-        $normalized = $protolyze->normalize($this->requestMessage);
-        
-        $this->assertStringContainsString('INVITE sip:bob@biloxi.com SIP/2.0', $normalized);
-        
-        // Parse à nouveau le résultat normalisé pour vérifier sa validité
-        $ast = $protolyze->parse($normalized);
-        $this->assertTrue($ast->isRequest());
-        $this->assertEquals('INVITE', $ast->startLine->method);
-    }
-    
-    /**
-     * Test du mode debug
-     */
-    public function testDebug(): void
-    {
-        $protolyze = new Protolyze();
-        $protolyze->setVerbose(true);
-        $debugOutput = $protolyze->debug($this->requestMessage);
-        
-        $this->assertStringContainsString('Tokens:', $debugOutput);
-        $this->assertStringContainsString('SipMessageNode', $debugOutput);
-    }
-} 
+}

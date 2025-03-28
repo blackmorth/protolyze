@@ -11,6 +11,7 @@ use Protolyze\Parser\AST\HeaderNode;
 use Protolyze\Parser\AST\RequestLineNode;
 use Protolyze\Parser\AST\SipMessageNode;
 use Protolyze\Parser\AST\StatusLineNode;
+use Protolyze\SIP\SipResponseCode;
 
 class Parser
 {
@@ -29,18 +30,23 @@ class Parser
         $this->tokens = $lexer->tokenize();
         $this->count = count($this->tokens);
         $this->position = 0;
-        
-        // Déterminer si c'est une requête ou une réponse
-        $startLine = $this->parseStartLine();
-        
-        // Analyser les en-têtes
-        $headers = $this->parseHeaders();
-        
-        // Analyser le corps du message s'il existe
-        $body = $this->parseBody();
-        
-        // Créer et retourner le nœud de message SIP
-        return new SipMessageNode($startLine, $headers, $body);
+
+        if (!empty($this->tokens)) {
+            // Déterminer si c'est une requête ou une réponse
+            $startLine = $this->parseStartLine();
+
+            // Analyser les en-têtes
+            $headers = $this->parseHeaders();
+
+            // Analyser le corps du message s'il existe
+            $body = $this->parseBody();
+
+            // Créer et retourner le nœud de message SIP
+            return new SipMessageNode($startLine, $headers, $body);
+        }
+
+        throw new ParserException("Message SIP vide");
+
     }
     
     /**
@@ -60,7 +66,7 @@ class Parser
             throw new ParserException(
                 "Ligne de départ invalide, attendu METHOD ou SIP_VERSION",
                 $token->line,
-                $token->position,
+                $token->startPosition,
                 $token->value
             );
         }
@@ -107,7 +113,11 @@ class Parser
         // Extraire le code de statut
         $statusCodeToken = $this->consume(TokenType::STATUS_CODE);
         $statusCode = (int)$statusCodeToken->value;
-        
+
+        if (!is_numeric($statusCode) || !SipResponseCode::isValid((int) $statusCode)) {
+            throw new \InvalidArgumentException('Code de statut SIP invalide : ' . $statusCode);
+        }
+
         $this->skipWhitespace();
         
         // Extraire la phrase de raison
@@ -117,7 +127,11 @@ class Parser
         // Vérifier qu'il y a un retour à la ligne après
         $this->consume(TokenType::CRLF);
         
-        return new StatusLineNode($version, $statusCode, $reasonPhrase);
+        return new StatusLineNode(
+            $version,
+            SipResponseCode::from((int) $statusCode),
+            $reasonPhrase
+        );
     }
     
     /**
@@ -128,10 +142,13 @@ class Parser
     private function parseHeaders(): array
     {
         $headers = [];
-        
         while ($this->position < $this->count) {
             $this->skipWhitespaceAndComments();
-            
+
+            if ($this->position >= $this->count) {
+                break;
+            }
+
             // Si on trouve une ligne vide, c'est la fin des en-têtes
             if ($this->check(TokenType::CRLF)) {
                 $this->advance(); // Consommer le CRLF de la ligne vide
@@ -218,7 +235,7 @@ class Parser
         throw new ParserException(
             "Token inattendu, attendu " . $type->name,
             $token->line,
-            $token->position,
+            $token->startPosition,
             $token->value
         );
     }

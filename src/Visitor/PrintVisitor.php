@@ -14,14 +14,12 @@ use Protolyze\Parser\AST\StatusLineNode;
 class PrintVisitor implements VisitorInterface
 {
     private string $output = '';
-    private bool $formatOutput;
-    
+
     /**
      * @param bool $formatOutput Si true, ajoute des retours à la ligne supplémentaires pour une meilleure lisibilité
      */
-    public function __construct(bool $formatOutput = false)
+    public function __construct(private readonly bool $formatOutput = false)
     {
-        $this->formatOutput = $formatOutput;
     }
     
     /**
@@ -70,7 +68,13 @@ class PrintVisitor implements VisitorInterface
      */
     public function visitStatusLine(StatusLineNode $node): string
     {
-        $line = sprintf("%s %d %s\r\n", $node->version, $node->statusCode, $node->reasonPhrase);
+        $line = sprintf(
+            "%s %d %s\r\n",
+            $node->version,
+            $node->statusCode->value,
+            $node->reasonPhrase
+        );
+
         $this->output .= $line;
         
         if ($this->formatOutput) {
@@ -102,7 +106,7 @@ class PrintVisitor implements VisitorInterface
         }
         return $node->content;
     }
-    
+
     /**
      * Retourne le message SIP complet
      */
@@ -110,4 +114,4 @@ class PrintVisitor implements VisitorInterface
     {
         return $this->output;
     }
-} 
+}

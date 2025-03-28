@@ -51,13 +51,7 @@ class SipMessageNode implements Node
      */
     public function getHeader(string $name): ?HeaderNode
     {
-        $lowerName = strtolower($name);
-        foreach ($this->headers as $header) {
-            if (strtolower($header->name) === $lowerName) {
-                return $header;
-            }
-        }
-        return null;
+        return array_find($this->headers, fn($header) => strtolower($header->name) === strtolower($name));
     }
 
     /**

@@ -1,4 +1,4 @@
-FROM php:8.1-cli-alpine
+FROM php:8.4-cli-alpine
 
 # Installation des dépendances système
 RUN apk add --no-cache $PHPIZE_DEPS git unzip
@@ -10,8 +10,17 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 RUN mv "$PHP_INI_DIR/php.ini-development" "$PHP_INI_DIR/php.ini"
 
 # Installation de Xdebug pour la couverture de code
-RUN pecl install xdebug \
-    && docker-php-ext-enable xdebug
+RUN apk add --no-cache $PHPIZE_DEPS linux-headers \
+    && git clone https://github.com/xdebug/xdebug.git /tmp/xdebug \
+    && cd /tmp/xdebug \
+    && phpize \
+    && ./configure \
+    && make \
+    && make install \
+    && docker-php-ext-enable xdebug \
+    && rm -rf /tmp/xdebug
+#RUN pecl install xdebug \
+#    && docker-php-ext-enable xdebug
 
 # Configuration de Xdebug
 RUN echo "xdebug.mode=coverage,develop,debug" >> /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini \
