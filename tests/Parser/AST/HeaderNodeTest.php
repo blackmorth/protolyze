@@ -28,9 +28,9 @@ class HeaderNodeTest extends TestCase
         
         $visitor = $this->createMock(VisitorInterface::class);
         $visitor->expects($this->once())
-                ->method('visitHeader')
-                ->with($header)
-                ->willReturn('Visited');
+            ->method('visitHeader')
+            ->with($header)
+            ->willReturn('Visited');
 
         $result = $header->accept($visitor);
 

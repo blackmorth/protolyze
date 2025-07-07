@@ -15,7 +15,11 @@ use Protolyze\SIP\SipResponseCode;
 
 class Parser
 {
-    /** @var array<Token> */
+    /**
+     * 
+     *
+     * @var array<Token> 
+     */
     private array $tokens = [];
     private int $position = 0;
     private int $count = 0;

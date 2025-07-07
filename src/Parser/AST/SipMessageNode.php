@@ -12,8 +12,9 @@ class SipMessageNode implements Node
 {
     /**
      * @param RequestLineNode|StatusLineNode $startLine Ligne de départ (requête ou statut)
-     * @param HeaderNode[] $headers Liste des en-têtes
-     * @param BodyNode|null $body Corps du message (optionnel)
+     * @param HeaderNode[]                   $headers   Liste des
+     *                                                  en-têtes
+     * @param BodyNode|null                  $body      Corps du message (optionnel)
      */
     public function __construct(
         public readonly RequestLineNode|StatusLineNode $startLine,

@@ -36,8 +36,9 @@ class Debug
     /**
      * Affiche une représentation formatée des tokens
      * 
-     * @param array<Token> $tokens Liste des tokens à afficher
-     * @param bool $colorize Utiliser des couleurs ANSI dans la sortie
+     * @param array<Token> $tokens   Liste des tokens à
+     *                               afficher
+     * @param bool         $colorize Utiliser des couleurs ANSI dans la sortie
      */
     public static function dumpTokens(array $tokens, bool $colorize = true): string
     {

@@ -79,7 +79,7 @@ enum SipResponseCode: int
     /**
      * Vérifie si un entier correspond à un code de réponse SIP valide
      *
-     * @param int $code Le code à vérifier
+     * @param  int $code Le code à vérifier
      * @return bool true si le code est valide, false sinon
      */
     public static function isValid(int $code): bool

@@ -12,9 +12,11 @@ use Protolyze\SIP\SipResponseCode;
 class StatusLineNode implements Node
 {
     /**
-     * @param string $version Version SIP (généralement "SIP/2.0")
-     * @param SipResponseCode $statusCode Code de statut (200, 404, etc.)
-     * @param string $reasonPhrase Phrase de raison (OK, Not Found, etc.)
+     * @param string          $version      Version SIP
+     *                                      (généralement
+     *                                      "SIP/2.0")
+     * @param SipResponseCode $statusCode   Code de statut (200, 404, etc.)
+     * @param string          $reasonPhrase Phrase de raison (OK, Not Found, etc.)
      */
     public function __construct(
         public readonly string $version,

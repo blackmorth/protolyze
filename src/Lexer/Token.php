@@ -17,18 +17,19 @@ class Token
     /**
      * Crée une nouvelle instance de Token.
      *
-     * @param TokenType $type Le type de token
-     * @param string $value La valeur brute du token
-     * @param int $startPosition La position de départ du token dans le texte source
-     * @param int $line Le numéro de ligne où se trouve le token
+     * @param TokenType $type          Le type de token
+     * @param string    $value         La valeur brute du token
+     * @param int       $startPosition La position de départ du token dans le texte
+     *                                 source
+     * @param int       $line          Le numéro de ligne où se trouve
+     *                                 le token
      */
     public function __construct(
         public readonly TokenType $type,
         public readonly string    $value,
         public readonly int       $startPosition,
         public readonly int       $line
-    )
-    {
+    ) {
     }
 
     /**
@@ -60,7 +61,7 @@ class Token
     /**
      * Vérifie si ce token est du type spécifié.
      *
-     * @param TokenType $type Le type à vérifier
+     * @param  TokenType $type Le type à vérifier
      * @return bool
      */
     public function isType(TokenType $type): bool

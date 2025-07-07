@@ -10,8 +10,10 @@ use Protolyze\Visitor\VisitorInterface;
 class RequestLineNode implements Node
 {
     /**
-     * @param string $method Méthode SIP (INVITE, REGISTER, etc.)
-     * @param string $uri URI de la requête
+     * @param string $method  Méthode SIP (INVITE, REGISTER,
+     *                        etc.)
+     * @param string $uri     URI de la
+     *                        requête
      * @param string $version Version SIP (généralement "SIP/2.0")
      */
     public function __construct(

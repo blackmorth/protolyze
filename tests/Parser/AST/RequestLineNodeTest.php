@@ -29,9 +29,9 @@ class RequestLineNodeTest extends TestCase
         
         $visitor = $this->createMock(VisitorInterface::class);
         $visitor->expects($this->once())
-                ->method('visitRequestLine')
-                ->with($node)
-                ->willReturn('Visited');
+            ->method('visitRequestLine')
+            ->with($node)
+            ->willReturn('Visited');
 
         $result = $node->accept($visitor);
 

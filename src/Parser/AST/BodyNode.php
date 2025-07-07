@@ -10,7 +10,7 @@ use Protolyze\Visitor\VisitorInterface;
 class BodyNode implements Node
 {
     /**
-     * @param string $content Contenu du corps
+     * @param string $content     Contenu du corps
      * @param string $contentType Type de contenu (déduit des en-têtes)
      */
     public function __construct(

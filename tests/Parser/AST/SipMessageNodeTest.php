@@ -69,9 +69,9 @@ class SipMessageNodeTest extends TestCase
 
         $visitor = $this->createMock(VisitorInterface::class);
         $visitor->expects($this->once())
-                ->method('visitSipMessage')
-                ->with($message)
-                ->willReturn('Visited');
+            ->method('visitSipMessage')
+            ->with($message)
+            ->willReturn('Visited');
 
         $result = $message->accept($visitor);
 

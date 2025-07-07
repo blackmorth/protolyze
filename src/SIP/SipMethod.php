@@ -42,7 +42,7 @@ enum SipMethod: string
     /**
      * Vérifie si une chaîne correspond à une méthode SIP valide
      *
-     * @param string $method La méthode SIP à vérifier
+     * @param  string $method La méthode SIP à vérifier
      * @return bool true si la méthode est valide, false sinon
      *
      * @example
@@ -58,7 +58,7 @@ enum SipMethod: string
     /**
      * Convertit une chaîne en SipMethod ou lève une exception si invalide
      *
-     * @param string $method La méthode SIP à convertir
+     * @param  string $method La méthode SIP à convertir
      * @return self L'instance de SipMethod correspondante
      * @throws \ValueError Si la méthode SIP est invalide
      *

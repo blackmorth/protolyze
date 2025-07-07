@@ -39,9 +39,9 @@ class BodyNodeTest extends TestCase
         
         $visitor = $this->createMock(VisitorInterface::class);
         $visitor->expects($this->once())
-                ->method('visitBody')
-                ->with($body)
-                ->willReturn('Visited');
+            ->method('visitBody')
+            ->with($body)
+            ->willReturn('Visited');
 
         $result = $body->accept($visitor);
 

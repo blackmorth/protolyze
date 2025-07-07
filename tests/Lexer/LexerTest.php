@@ -185,8 +185,8 @@ class LexerTest extends TestCase
 
 
         /**
-     * Teste que le lexer détecte correctement les numéros de ligne
-     */
+         * Teste que le lexer détecte correctement les numéros de ligne
+         */
     public function testLineNumberTracking(): void
     {
         $input = "INVITE sip:user@example.com SIP/2.0\r\n" .

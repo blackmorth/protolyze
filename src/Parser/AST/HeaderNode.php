@@ -10,7 +10,8 @@ use Protolyze\Visitor\VisitorInterface;
 class HeaderNode implements Node
 {
     /**
-     * @param string $name Nom de l'en-tête
+     * @param string $name  Nom de
+     *                      l'en-tête
      * @param string $value Valeur de l'en-tête
      */
     public function __construct(

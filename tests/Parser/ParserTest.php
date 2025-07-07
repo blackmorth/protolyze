@@ -37,7 +37,9 @@ class ParserTest extends TestCase
         $this->assertInstanceOf(RequestLineNode::class, $messageNode->startLine);
 
         // Vérification de la ligne de requête
-        /** @var RequestLineNode $requestLine */
+        /**
+ * @var RequestLineNode $requestLine 
+*/
         $requestLine = $messageNode->startLine;
         $this->assertEquals('INVITE', $requestLine->method);
         $this->assertEquals('sip:user@example.com', $requestLine->uri);
@@ -46,7 +48,9 @@ class ParserTest extends TestCase
         // Vérification des en-têtes
         $this->assertCount(5, $messageNode->headers);
 
-        /** @var HeaderNode $header */
+        /**
+ * @var HeaderNode $header 
+*/
         $header = $messageNode->headers[0];
         $this->assertEquals('Via', $header->name);
         $this->assertEquals('SIP/2.0/UDP proxy.server.com', $header->value);
@@ -78,7 +82,9 @@ class ParserTest extends TestCase
         $this->assertInstanceOf(StatusLineNode::class, $messageNode->startLine);
 
         // Vérification de la ligne de statut
-        /** @var StatusLineNode $statusLine */
+        /**
+ * @var StatusLineNode $statusLine 
+*/
         $statusLine = $messageNode->startLine;
         $this->assertEquals('SIP/2.0', $statusLine->version);
         $this->assertEquals(SipResponseCode::OK, $statusLine->statusCode);
@@ -87,7 +93,9 @@ class ParserTest extends TestCase
         // Vérification des en-têtes
         $this->assertCount(6, $messageNode->headers);
 
-        /** @var HeaderNode $header */
+        /**
+ * @var HeaderNode $header 
+*/
         $header = $messageNode->headers[0];
         $this->assertEquals('Via', $header->name);
         $this->assertEquals('SIP/2.0/UDP proxy.server.com', $header->value);

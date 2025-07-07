@@ -30,9 +30,9 @@ class StatusLineNodeTest extends TestCase
 
         $visitor = $this->createMock(VisitorInterface::class);
         $visitor->expects($this->once())
-                ->method('visitStatusLine')
-                ->with($node)
-                ->willReturn('Visited');
+            ->method('visitStatusLine')
+            ->with($node)
+            ->willReturn('Visited');
 
         $result = $node->accept($visitor);
 

@@ -18,7 +18,7 @@ class Protolyze
     /**
      * Active ou désactive le mode de débogage verbeux
      *
-     * @param bool $verbose Active (true) ou désactive (false) le mode verbeux
+     * @param  bool $verbose Active (true) ou désactive (false) le mode verbeux
      * @return self Pour permettre le chaînage des méthodes
      */
     public function setVerbose(bool $verbose = true): self
@@ -32,7 +32,7 @@ class Protolyze
     /**
      * Parse un message SIP et retourne l'AST correspondant
      *
-     * @param string $sipMessage Le message SIP à analyser
+     * @param  string $sipMessage Le message SIP à analyser
      * @return SipMessageNode L'arbre syntaxique abstrait résultant
      */
     public function parse(string $sipMessage): SipMessageNode
@@ -43,7 +43,7 @@ class Protolyze
     /**
      * Tokenize un message SIP et retourne les tokens
      *
-     * @param string $sipMessage Le message SIP à tokenizer
+     * @param  string $sipMessage Le message SIP à tokenizer
      * @return array<Token> Les tokens générés
      */
     public function tokenize(string $sipMessage): array
@@ -54,8 +54,9 @@ class Protolyze
     /**
      * Visite un message SIP avec le visiteur fourni
      *
-     * @param SipMessageNode $message Le message à visiter
-     * @param VisitorInterface $visitor Le visiteur à utiliser
+     * @param  SipMessageNode   $message Le message à
+     *                                   visiter
+     * @param  VisitorInterface $visitor Le visiteur à utiliser
      * @return mixed Le résultat de la visite
      */
     public function visit(SipMessageNode $message, VisitorInterface $visitor): mixed
@@ -66,8 +67,9 @@ class Protolyze
     /**
      * Convertit un message SIP en chaîne de caractères
      *
-     * @param SipMessageNode $message Le message à convertir
-     * @param bool $format Définit si le résultat doit être formaté
+     * @param  SipMessageNode $message Le message à convertir
+     * @param  bool           $format  Définit si le résultat doit
+     *                                 être formaté
      * @return string Le message au format texte
      */
     public function toString(SipMessageNode $message, bool $format = false): string
@@ -79,8 +81,10 @@ class Protolyze
     /**
      * Convertit un message SIP en JSON
      *
-     * @param SipMessageNode $message Le message à convertir
-     * @param bool $prettyPrint Définit si le JSON doit être formaté
+     * @param  SipMessageNode $message     Le message à
+     *                                     convertir
+     * @param  bool           $prettyPrint Définit si le JSON doit être
+     *                                     formaté
      * @return string Le message au format JSON
      */
     public function toJson(SipMessageNode $message, bool $prettyPrint = false): string
@@ -94,8 +98,9 @@ class Protolyze
     /**
      * Parse un message SIP et le reconvertit en chaîne (utile pour normaliser)
      *
-     * @param string $sipMessage Le message SIP à normaliser
-     * @param bool $format Définit si le résultat doit être formaté
+     * @param  string $sipMessage Le message SIP à normaliser
+     * @param  bool   $format     Définit si le résultat doit
+     *                            être formaté
      * @return string Le message normalisé
      */
     public function normalize(string $sipMessage, bool $format = false): string
@@ -107,7 +112,7 @@ class Protolyze
     /**
      * Affiche une représentation détaillée des tokens d'un message SIP
      *
-     * @param string $sipMessage Le message SIP à analyser
+     * @param  string $sipMessage Le message SIP à analyser
      * @return string Les informations de débogage
      * @throws \RuntimeException Si la classe Debug n'existe pas
      */
@@ -131,7 +136,7 @@ class Protolyze
     /**
      * Génère une représentation graphique de l'AST au format DOT (Graphviz)
      *
-     * @param SipMessageNode $ast L'AST à visualiser
+     * @param  SipMessageNode $ast L'AST à visualiser
      * @return string Le graphe au format DOT ou un message d'erreur
      */
     public function generateDotGraph(SipMessageNode $ast): string
@@ -154,7 +159,7 @@ class Protolyze
     /**
      * Crée une instance de Lexer
      *
-     * @param string $sipMessage Le message SIP à analyser
+     * @param  string $sipMessage Le message SIP à analyser
      * @return Lexer Une nouvelle instance de Lexer
      */
     protected function createLexer(string $sipMessage): Lexer
@@ -165,7 +170,7 @@ class Protolyze
     /**
      * Crée une instance de PrintVisitor
      *
-     * @param bool $format Définit si le résultat doit être formaté
+     * @param  bool $format Définit si le résultat doit être formaté
      * @return PrintVisitor Une nouvelle instance de PrintVisitor
      */
     protected function createPrintVisitor(bool $format): PrintVisitor
