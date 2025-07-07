@@ -4,6 +4,7 @@ namespace Protolyze\Tests\Parser\AST;
 
 use PHPUnit\Framework\TestCase;
 use Protolyze\Parser\AST\StatusLineNode;
+use Protolyze\SIP\SipResponseCode;
 use Protolyze\Visitor\VisitorInterface;
 
 class StatusLineNodeTest extends TestCase
@@ -43,7 +44,7 @@ class StatusLineNodeTest extends TestCase
      */
     public function testAcceptNonVisitor()
     {
-        $node = new StatusLineNode('SIP/2.0', 500, 'Internal Server Error');
+        $node = new StatusLineNode('SIP/2.0', SipResponseCode::INTERNAL_SERVER_ERROR, 'Internal Server Error');
         $result = $node->accept('invalid_visitor');
 
         $this->assertNull($result);

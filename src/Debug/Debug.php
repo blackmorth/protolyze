@@ -48,7 +48,7 @@ class Debug
         
         foreach ($tokens as $token) {
             $type = $token->type->name;
-            $position = $token->position;
+            $position = $token->startPosition;
             $line = $token->line;
             $value = self::formatTokenValue($token);
             
@@ -147,19 +147,19 @@ class Debug
         $value = self::formatTokenValue($token);
         
         $colors = [
-            TokenType::METHOD => "\033[0;32m",        // Vert
-            TokenType::REQUEST_URI => "\033[0;34m",   // Bleu
-            TokenType::SIP_VERSION => "\033[0;35m",   // Magenta
-            TokenType::STATUS_CODE => "\033[0;31m",   // Rouge
-            TokenType::REASON_PHRASE => "\033[0;33m", // Jaune
-            TokenType::HEADER_NAME => "\033[0;36m",   // Cyan
-            TokenType::HEADER_VALUE => "\033[0;37m",  // Blanc
-            TokenType::BODY => "\033[0;32m",          // Vert
-            TokenType::ERROR => "\033[41;1;37m",      // Fond rouge, texte blanc gras
+            TokenType::METHOD->name => "\033[0;32m",        // Vert
+            TokenType::REQUEST_URI->name => "\033[0;34m",   // Bleu
+            TokenType::SIP_VERSION->name => "\033[0;35m",   // Magenta
+            TokenType::STATUS_CODE->name => "\033[0;31m",   // Rouge
+            TokenType::REASON_PHRASE->name => "\033[0;33m", // Jaune
+            TokenType::HEADER_NAME->name => "\033[0;36m",   // Cyan
+            TokenType::HEADER_VALUE->name => "\033[0;37m",  // Blanc
+            TokenType::BODY->name => "\033[0;32m",          // Vert
+            TokenType::ERROR->name => "\033[41;1;37m",      // Fond rouge, texte blanc gras
         ];
         
         $reset = "\033[0m";
         
-        return ($colors[$token->type] ?? '') . $value . $reset;
+        return ($colors[$token->type->name] ?? '') . $value . $reset;
     }
 } 

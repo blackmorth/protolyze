@@ -3,4 +3,6 @@ parameters:
   paths:
     - src
   excludePaths:
-    - vendor 
+    - vendor
+
+  treatPhpDocTypesAsCertain: false

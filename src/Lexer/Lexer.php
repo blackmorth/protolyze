@@ -13,7 +13,6 @@ class Lexer
 
     private LexerState $state = LexerState::START;
     private int $currentHeaderPart = 0; // 0 = nom, 1 = valeur
-    private bool $emptyLineFound = false;
     
     public function __construct(private readonly string $input)
     {
@@ -151,7 +150,7 @@ class Lexer
             // nous passons au corps du message
             if ($this->match("\r\n", $this->position - 2)) {  // Vérifier si les 2 caractères précédant le CRLF actuel étaient aussi un CRLF
                 $this->state = LexerState::BODY;
-                $this->emptyLineFound = true;
+                //$this->emptyLineFound = true;
             }
         }
     }
