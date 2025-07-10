@@ -26,7 +26,7 @@ class RequestLineNodeTest extends TestCase
     public function testAcceptVisitorCallsVisitRequestLine()
     {
         $node = new RequestLineNode('INVITE', 'sip:user@domain.com', 'SIP/2.0');
-        
+
         $visitor = $this->createMock(VisitorInterface::class);
         $visitor->expects($this->once())
             ->method('visitRequestLine')

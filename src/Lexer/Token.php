@@ -22,15 +22,15 @@ class Token
      * @param int       $startPosition La position de départ du token dans le texte
      *                                 source
      * @param int       $line          Le numéro de ligne où se trouve
-     *                                 le token
+     *                                 le
+ token
      */
     public function __construct(
         public readonly TokenType $type,
         public readonly string    $value,
         public readonly int       $startPosition,
-        public readonly int       $line
-    ) {
-    }
+        public readonly int       $line,
+    ) {}
 
     /**
      * Convertit le token en une représentation lisible.
@@ -44,7 +44,7 @@ class Token
             $this->type->name,
             $this->getEscapedValue(),
             $this->startPosition,
-            $this->line
+            $this->line,
         );
     }
 

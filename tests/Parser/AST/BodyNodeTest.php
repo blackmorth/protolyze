@@ -36,7 +36,7 @@ class BodyNodeTest extends TestCase
     public function testAcceptVisitorCallsVisitBody()
     {
         $body = new BodyNode('Test content');
-        
+
         $visitor = $this->createMock(VisitorInterface::class);
         $visitor->expects($this->once())
             ->method('visitBody')

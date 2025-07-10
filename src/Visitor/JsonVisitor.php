@@ -14,20 +14,20 @@ use Protolyze\Parser\AST\StatusLineNode;
 class JsonVisitor implements VisitorInterface
 {
     private array $data = [];
-    
+
     /**
      * Visite un nœud de message SIP et construit la représentation JSON
      */
     public function visitSipMessage(SipMessageNode $node): array
     {
         $this->data = [
-            'type' => $node->isRequest() ? 'request' : 'response'
+            'type' => $node->isRequest() ? 'request' : 'response',
         ];
-        
+
         // Visiter la ligne de départ
         $startLineData = $node->startLine->accept($this);
         $this->data['start_line'] = $startLineData;
-        
+
         // Collecter les en-têtes
         $headers = [];
         foreach ($node->headers as $header) {
@@ -35,7 +35,7 @@ class JsonVisitor implements VisitorInterface
             $headers[] = $headerData;
         }
         $this->data['headers'] = $headers;
-        
+
         // Collecter le corps s'il existe
         if ($node->body !== null) {
             $bodyData = $node->body->accept($this);
@@ -43,10 +43,10 @@ class JsonVisitor implements VisitorInterface
         } else {
             $this->data['body'] = null;
         }
-        
+
         return $this->data;
     }
-    
+
     /**
      * Visite un nœud de ligne de requête
      */
@@ -55,10 +55,10 @@ class JsonVisitor implements VisitorInterface
         return [
             'method' => $node->method,
             'uri' => $node->uri,
-            'version' => $node->version
+            'version' => $node->version,
         ];
     }
-    
+
     /**
      * Visite un nœud de ligne de statut
      */
@@ -67,10 +67,10 @@ class JsonVisitor implements VisitorInterface
         return [
             'version' => $node->version,
             'status_code' => $node->statusCode->value,
-            'reason_phrase' => $node->reasonPhrase
+            'reason_phrase' => $node->reasonPhrase,
         ];
     }
-    
+
     /**
      * Visite un nœud d'en-tête
      */
@@ -78,10 +78,10 @@ class JsonVisitor implements VisitorInterface
     {
         return [
             'name' => $node->name,
-            'value' => $node->value
+            'value' => $node->value,
         ];
     }
-    
+
     /**
      * Visite un nœud de corps
      */
@@ -89,10 +89,10 @@ class JsonVisitor implements VisitorInterface
     {
         return [
             'content' => $node->content,
-            'content_type' => $node->contentType
+            'content_type' => $node->contentType,
         ];
     }
-    
+
     /**
      * Retourne la représentation JSON du message SIP
      */
@@ -100,7 +100,7 @@ class JsonVisitor implements VisitorInterface
     {
         return json_encode($this->data, $options);
     }
-    
+
     /**
      * Retourne les données brutes
      */
@@ -108,4 +108,4 @@ class JsonVisitor implements VisitorInterface
     {
         return $this->data;
     }
-} 
+}

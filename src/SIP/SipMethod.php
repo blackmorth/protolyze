@@ -80,4 +80,4 @@ enum SipMethod: string
 
         return $sipMethod;
     }
-} 
+}

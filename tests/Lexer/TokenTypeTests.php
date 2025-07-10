@@ -15,14 +15,14 @@ class TokenTypeTest extends TestCase
         $requiredTypes = [
             'METHOD', 'REQUEST_URI', 'SIP_VERSION', 'STATUS_CODE', 'REASON_PHRASE',
             'HEADER_NAME', 'HEADER_VALUE', 'COLON', 'CRLF', 'WHITESPACE',
-            'BODY', 'EOF', 'ERROR'
+            'BODY', 'EOF', 'ERROR',
         ];
-        
+
         foreach ($requiredTypes as $type) {
             $this->assertTrue(defined("Protolyze\Lexer\TokenType::$type"), "Le type de token $type devrait être défini");
         }
     }
-    
+
     /**
      * Teste que les valeurs de l'enum correspondent aux noms
      */

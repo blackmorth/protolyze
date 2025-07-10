@@ -1,9 +1,28 @@
 <?php
 
+/**
+ * Lexer State enum file
+ *
+ * This file contains the LexerState enum which defines all possible states
+ * of the lexer during the tokenization process.
+ *
+ * @category  Protolyze
+ * @package   Protolyze\Lexer
+ * @author    Protolyze Team
+ * @license   MIT
+ * @link      https://github.com/protolyze
+ */
+
 namespace Protolyze\Lexer;
 
 /**
  * Enum représentant les états possibles du lexer durant l'analyse d'un message HTTP
+ *
+ * @category  Protolyze
+ * @package   Protolyze\Lexer
+ * @author    Protolyze Team
+ * @license   MIT
+ * @link      https://github.com/protolyze
  */
 enum LexerState
 {
@@ -31,4 +50,4 @@ enum LexerState
      * État pendant l'analyse du corps du message HTTP
      */
     case BODY;
-} 
+}

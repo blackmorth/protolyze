@@ -14,10 +14,10 @@ class StatusLineNodeTest extends TestCase
      */
     public function testConstructor()
     {
-        $node = new StatusLineNode('SIP/2.0', 200, 'OK');
+        $node = new StatusLineNode('SIP/2.0', SipResponseCode::OK, 'OK');
 
         $this->assertEquals('SIP/2.0', $node->version);
-        $this->assertEquals(200, $node->statusCode);
+        $this->assertEquals(SipResponseCode::OK, $node->statusCode);
         $this->assertEquals('OK', $node->reasonPhrase);
     }
 
@@ -26,7 +26,7 @@ class StatusLineNodeTest extends TestCase
      */
     public function testAcceptVisitorCallsVisitStatusLine()
     {
-        $node = new StatusLineNode('SIP/2.0', 404, 'Not Found');
+        $node = new StatusLineNode('SIP/2.0', SipResponseCode::NOT_FOUND, 'Not Found');
 
         $visitor = $this->createMock(VisitorInterface::class);
         $visitor->expects($this->once())

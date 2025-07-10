@@ -15,7 +15,7 @@ class SipMethodTest extends TestCase
         $standardMethods = [
             'INVITE', 'ACK', 'BYE', 'CANCEL', 'OPTIONS', 'REGISTER',
             'PRACK', 'SUBSCRIBE', 'NOTIFY', 'PUBLISH', 'INFO', 'REFER',
-            'MESSAGE', 'UPDATE'
+            'MESSAGE', 'UPDATE',
         ];
 
         foreach ($standardMethods as $method) {

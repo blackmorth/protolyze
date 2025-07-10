@@ -5,7 +5,6 @@ namespace Protolyze\Parser\AST;
 use Protolyze\Visitor\VisitorInterface;
 use Protolyze\SIP\SipResponseCode;
 
-
 /**
  * Représente une ligne de statut SIP (ex: SIP/2.0 200 OK)
  */
@@ -21,9 +20,8 @@ class StatusLineNode implements Node
     public function __construct(
         public readonly string $version,
         public readonly SipResponseCode $statusCode,
-        public readonly string $reasonPhrase
-    ) {
-    }
+        public readonly string $reasonPhrase,
+    ) {}
 
     /**
      * Implémentation de la méthode accept du pattern Visitor

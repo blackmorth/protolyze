@@ -38,7 +38,7 @@ class ParserTest extends TestCase
 
         // Vérification de la ligne de requête
         /**
- * @var RequestLineNode $requestLine 
+ * @var RequestLineNode $requestLine
 */
         $requestLine = $messageNode->startLine;
         $this->assertEquals('INVITE', $requestLine->method);
@@ -49,7 +49,7 @@ class ParserTest extends TestCase
         $this->assertCount(5, $messageNode->headers);
 
         /**
- * @var HeaderNode $header 
+ * @var HeaderNode $header
 */
         $header = $messageNode->headers[0];
         $this->assertEquals('Via', $header->name);
@@ -83,7 +83,7 @@ class ParserTest extends TestCase
 
         // Vérification de la ligne de statut
         /**
- * @var StatusLineNode $statusLine 
+ * @var StatusLineNode $statusLine
 */
         $statusLine = $messageNode->startLine;
         $this->assertEquals('SIP/2.0', $statusLine->version);
@@ -94,7 +94,7 @@ class ParserTest extends TestCase
         $this->assertCount(6, $messageNode->headers);
 
         /**
- * @var HeaderNode $header 
+ * @var HeaderNode $header
 */
         $header = $messageNode->headers[0];
         $this->assertEquals('Via', $header->name);

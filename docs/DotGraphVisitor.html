@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Documentation de DotGraphVisitor</title>
+    <meta charset="utf-8">
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; margin: 0; padding: 20px; }
+        h1 { color: #333; }
+        pre { background-color: #f5f5f5; padding: 10px; border-radius: 5px; overflow-x: auto; }
+        .description { margin-bottom: 20px; }
+        .example { background-color: #f8f9fa; padding: 15px; border-left: 4px solid #007bff; margin-bottom: 20px; }
+        .note { background-color: #fff3cd; padding: 10px; border-radius: 5px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <h1>Documentation de DotGraphVisitor</h1>
+    <a href="index.html">Retour à l'index</a>
+    
+    <div class="description">
+        <h2>Description</h2>
+        <p>La classe DotGraphVisitor est un visiteur qui génère une représentation graphique de l'AST au format DOT (Graphviz). Cette représentation peut être utilisée pour visualiser la structure d'un message SIP.</p>
+    </div>
+
+    <div class="example">
+        <h2>Exemple d'utilisation</h2>
+        <pre><code>// Créer une instance de Protolyze
+$sip = new Protolyze();
+
+// Analyser un message SIP
+$message = $sip->parse($sipMessage);
+
+// Générer une représentation graphique au format DOT
+$dotGraph = $sip->generateDotGraph($message);
+
+// Utiliser le graphe DOT avec Graphviz ou un visualiseur en ligne
+// Par exemple, vous pouvez copier-coller le contenu dans https://dreampuf.github.io/GraphvizOnline/</code></pre>
+    </div>
+    
+    <h2>Code source</h2>
+    <pre><code>&lt;?php
+
+namespace Protolyze\Visitor;
+
+use Protolyze\Parser\AST\BodyNode;
+use Protolyze\Parser\AST\HeaderNode;
+use Protolyze\Parser\AST\RequestLineNode;
+use Protolyze\Parser\AST\SipMessageNode;
+use Protolyze\Parser\AST\StatusLineNode;
+
+/**
+ * Visiteur qui génère une représentation graphique de l'AST au format DOT (Graphviz)
+ */
+class DotGraphVisitor implements VisitorInterface
+{
+    private array $nodes = [];
+    private array $edges = [];
+    private int $nodeCounter = 0;
+
+    /**
+     * Visite un nœud de message SIP et construit la représentation DOT
+     */
+    public function visitSipMessage(SipMessageNode $node): string
+    {
+        // Réinitialiser les collections
+        $this->nodes = [];
+        $this->edges = [];
+        $this->nodeCounter = 0;
+
+        // Créer le nœud racine
+        $rootId = $this->addNode(
+            'SipMessage',
+            [
+                'type' => $node->isRequest() ? 'request' : 'response',
+            ],
+        );
+
+        // Visiter la ligne de départ
+        $startLineId = $node->startLine->accept($this);
+        $this->addEdge($rootId, $startLineId, 'start_line');
+
+        // Visiter les en-têtes
+        foreach ($node->headers as $index => $header) {
+            $headerId = $header->accept($this);
+            $this->addEdge($rootId, $headerId, "header[$index]");
+        }
+
+        // Visiter le corps s'il existe
+        if ($node->body !== null) {
+            $bodyId = $node->body->accept($this);
+            $this->addEdge($rootId, $bodyId, 'body');
+        }
+
+        // Générer le graphe DOT
+        return $this->generateDotGraph();
+    }
+
+    /**
+     * Visite un nœud de ligne de requête
+     */
+    public function visitRequestLine(RequestLineNode $node): string
+    {
+        return $this->addNode(
+            'RequestLine',
+            [
+                'method' => $node->method,
+                'uri' => $node->uri,
+                'version' => $node->version,
+            ],
+        );
+    }
+
+    /**
+     * Visite un nœud de ligne de statut
+     */
+    public function visitStatusLine(StatusLineNode $node): string
+    {
+        return $this->addNode(
+            'StatusLine',
+            [
+                'version' => $node->version,
+                'status_code' => $node->statusCode->value,
+                'reason_phrase' => $node->reasonPhrase,
+            ],
+        );
+    }
+
+    /**
+     * Visite un nœud d'en-tête
+     */
+    public function visitHeader(HeaderNode $node): string
+    {
+        return $this->addNode(
+            'Header',
+            [
+                'name' => $node->name,
+                'value' => $node->value,
+            ],
+        );
+    }
+
+    /**
+     * Visite un nœud de corps
+     */
+    public function visitBody(BodyNode $node): string
+    {
+        return $this->addNode(
+            'Body',
+            [
+                'content_type' => $node->contentType,
+                'content_length' => strlen($node->content),
+            ],
+        );
+    }
+
+    /**
+     * Ajoute un nœud au graphe et retourne son identifiant
+     */
+    private function addNode(string $type, array $attributes): string
+    {
+        $id = "node" . $this->nodeCounter++;
+
+        $label = $type;
+        if (!empty($attributes)) {
+            $label .= "\\n";
+            foreach ($attributes as $key => $value) {
+                // Échapper les guillemets et les caractères spéciaux
+                $escapedValue = str_replace('"', '\\"', (string) $value);
+                $escapedValue = str_replace("\n", "\\n", $escapedValue);
+
+                // Tronquer les valeurs trop longues
+                if (strlen($escapedValue) > 30) {
+                    $escapedValue = substr($escapedValue, 0, 27) . "...";
+                }
+
+                $label .= "$key: $escapedValue\\n";
+            }
+        }
+
+        $this->nodes[$id] = "\"$id\" [label=\"$label\", shape=box];";
+        return $id;
+    }
+
+    /**
+     * Ajoute une arête au graphe
+     */
+    private function addEdge(string $fromId, string $toId, string $label): void
+    {
+        $this->edges[] = "\"$fromId\" -> \"$toId\" [label=\"$label\"];";
+    }
+
+    /**
+     * Génère le graphe DOT complet
+     */
+    private function generateDotGraph(): string
+    {
+        $dot = "digraph SipMessage {\n";
+        $dot .= "  rankdir=LR;\n";
+        $dot .= "  node [fontname=\"Arial\", fontsize=10];\n";
+        $dot .= "  edge [fontname=\"Arial\", fontsize=8];\n\n";
+
+        // Ajouter les nœuds
+        foreach ($this->nodes as $node) {
+            $dot .= "  $node\n";
+        }
+
+        $dot .= "\n";
+
+        // Ajouter les arêtes
+        foreach ($this->edges as $edge) {
+            $dot .= "  $edge\n";
+        }
+
+        $dot .= "}\n";
+
+        return $dot;
+    }
+}</code></pre>
+
+    <div class="note">
+        <h3>Note</h3>
+        <p>Le format DOT est utilisé par Graphviz, un outil de visualisation de graphes. Pour visualiser les graphes générés, vous pouvez utiliser des outils comme Graphviz ou des visualiseurs en ligne comme <a href="https://dreampuf.github.io/GraphvizOnline/" target="_blank">GraphvizOnline</a>.</p>
+    </div>
+</body>
+</html>

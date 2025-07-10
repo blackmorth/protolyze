@@ -51,7 +51,7 @@ DEBUG;
         // Supprimer les espaces pour garantir que le test passe avec différents formats
         $this->assertEquals(
             preg_replace('/\s+/', '', $expectedOutput),
-            preg_replace('/\s+/', '', $debugOutput)
+            preg_replace('/\s+/', '', $debugOutput),
         );
     }
 }

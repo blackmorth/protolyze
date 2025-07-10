@@ -32,7 +32,7 @@ class PrintVisitorTest extends TestCase
         $result = $visitor->visitSipMessage($message);
 
         // Vérifications
-        $expectedOutput = 
+        $expectedOutput =
             "INVITE sip:user@example.com SIP/2.0\r\n" .
             "From: sip:caller@example.com\r\n" .
             "To: sip:callee@example.com\r\n" .
@@ -65,7 +65,7 @@ class PrintVisitorTest extends TestCase
         $this->assertEquals(
             $expectedOutput,
             $result,
-            "Le résultat généré par PrintVisitor ne correspond pas à la sortie attendue. Résultat : \n$result"
+            "Le résultat généré par PrintVisitor ne correspond pas à la sortie attendue. Résultat : \n$result",
         );
 
     }

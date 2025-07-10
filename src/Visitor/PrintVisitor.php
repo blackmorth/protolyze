@@ -18,36 +18,34 @@ class PrintVisitor implements VisitorInterface
     /**
      * @param bool $formatOutput Si true, ajoute des retours à la ligne supplémentaires pour une meilleure lisibilité
      */
-    public function __construct(private readonly bool $formatOutput = false)
-    {
-    }
-    
+    public function __construct(private readonly bool $formatOutput = false) {}
+
     /**
      * Visite un nœud de message SIP et construit la représentation complète
      */
     public function visitSipMessage(SipMessageNode $node): string
     {
         $this->output = '';
-        
+
         // Visiter la ligne de départ
         $node->startLine->accept($this);
-        
+
         // Visiter les en-têtes
         foreach ($node->headers as $header) {
             $header->accept($this);
         }
-        
+
         // Ligne vide pour marquer la fin des en-têtes
         $this->output .= "\r\n";
-        
+
         // Visiter le corps s'il existe
         if ($node->body !== null) {
             $node->body->accept($this);
         }
-        
+
         return $this->output;
     }
-    
+
     /**
      * Visite un nœud de ligne de requête
      */
@@ -55,14 +53,14 @@ class PrintVisitor implements VisitorInterface
     {
         $line = sprintf("%s %s %s\r\n", $node->method, $node->uri, $node->version);
         $this->output .= $line;
-        
+
         if ($this->formatOutput) {
             $this->output .= "\r\n";
         }
-        
+
         return $line;
     }
-    
+
     /**
      * Visite un nœud de ligne de statut
      */
@@ -72,18 +70,18 @@ class PrintVisitor implements VisitorInterface
             "%s %d %s\r\n",
             $node->version,
             $node->statusCode->value,
-            $node->reasonPhrase
+            $node->reasonPhrase,
         );
 
         $this->output .= $line;
-        
+
         if ($this->formatOutput) {
             $this->output .= "\r\n";
         }
-        
+
         return $line;
     }
-    
+
     /**
      * Visite un nœud d'en-tête
      */
@@ -93,7 +91,7 @@ class PrintVisitor implements VisitorInterface
         $this->output .= $header;
         return $header;
     }
-    
+
     /**
      * Visite un nœud de corps
      */

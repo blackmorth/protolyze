@@ -19,7 +19,7 @@ class SipMessageNodeTest extends TestCase
         $startLine = new RequestLineNode('INVITE', 'sip:user@domain.com', 'SIP/2.0');
         $headers = [
             new HeaderNode('From', 'sip:user@example.com'),
-            new HeaderNode('To', 'sip:receiver@example.com')
+            new HeaderNode('To', 'sip:receiver@example.com'),
         ];
         $body = new BodyNode('This is the body');
 
@@ -37,7 +37,7 @@ class SipMessageNodeTest extends TestCase
     {
         $headers = [
             new HeaderNode('From', 'sip:user@example.com'),
-            new HeaderNode('To', 'sip:receiver@example.com')
+            new HeaderNode('To', 'sip:receiver@example.com'),
         ];
         $startLine = new RequestLineNode('INVITE', 'sip:user@domain.com', 'SIP/2.0');
         $message = new SipMessageNode($startLine, $headers);

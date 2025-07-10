@@ -19,13 +19,13 @@ class SipMessageNode implements Node
     public function __construct(
         public readonly RequestLineNode|StatusLineNode $startLine,
         public readonly array $headers = [],
-        public readonly ?BodyNode $body = null
+        public readonly ?BodyNode $body = null,
     ) {
         // Validation des headers pour s'assurer que ce sont tous des HeaderNode
         foreach ($headers as $header) {
             if (!$header instanceof HeaderNode) {
                 throw new \InvalidArgumentException(
-                    'Tous les en-têtes doivent être des instances de HeaderNode'
+                    'Tous les en-têtes doivent être des instances de HeaderNode',
                 );
             }
         }

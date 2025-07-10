@@ -5,7 +5,7 @@ namespace Protolyze\Lexer;
 use Protolyze\Exception\LexerException;
 use Protolyze\SIP\SipMethod;
 
-class Lexer
+class Lexer implements LexerInterface
 {
     private int $position = 0;
     private int $line = 1;
@@ -13,15 +13,15 @@ class Lexer
 
     private LexerState $state = LexerState::START;
     private int $currentHeaderPart = 0; // 0 = nom, 1 = valeur
-    
+
     public function __construct(private readonly string $input)
     {
         $this->length = strlen($input);
     }
-    
+
     /**
      * Tokenize le message SIP entier
-     * 
+     *
      * @return array<Token> Liste des tokens extraits du message SIP
      * @throws LexerException Si une erreur survient durant l'analyse lexicale
      */
@@ -37,7 +37,7 @@ class Lexer
             while ($this->position < $this->length) {
                 $token = $this->nextToken();
                 $tokens[] = $token;
-                
+
                 if ($token->type === TokenType::EOF) {
                     break;
                 }
@@ -45,10 +45,10 @@ class Lexer
         } catch (\Exception $e) {
             if (!($e instanceof LexerException)) {
                 throw new LexerException(
-                    $e->getMessage(), 
-                    $this->line, 
-                    $this->position, 
-                    $this->getContextSnippet()
+                    $e->getMessage(),
+                    $this->line,
+                    $this->position,
+                    $this->getContextSnippet(),
                 );
             }
             throw $e;
@@ -56,7 +56,7 @@ class Lexer
 
         return !empty($tokens) ? $tokens : [];
     }
-    
+
     /**
      * Récupère le prochain token du flux d'entrée
      */
@@ -66,17 +66,17 @@ class Lexer
         if ($this->position >= $this->length) {
             return new Token(TokenType::EOF, '', $this->position, $this->line);
         }
-        
+
         // Traitement des retours à la ligne
         if ($this->match("\r\n")) {
             $token = new Token(TokenType::CRLF, "\r\n", $this->position, $this->line);
             $this->position += 2;
             $this->line++;
-            
+
             $this->handleStateTransition();
             return $token;
         }
-        
+
         // Traitement des espaces blancs
         if (preg_match('/^[ \t]+/', substr($this->input, $this->position), $matches)) {
             $value = $matches[0];
@@ -84,7 +84,7 @@ class Lexer
             $this->position += strlen($value);
             return $token;
         }
-        
+
         // Traitement des deux-points pour les en-têtes
         if ($this->current() === ':' && $this->state === LexerState::HEADERS) {
             $token = new Token(TokenType::COLON, ':', $this->position, $this->line);
@@ -92,27 +92,27 @@ class Lexer
             $this->currentHeaderPart = 1; // On passe à la valeur de l'en-tête
             return $token;
         }
-        
+
         // Si nous sommes dans le corps du message, tout est considéré comme BODY
         if ($this->state === LexerState::BODY) {
             return $this->extractBodyToken();
         }
-        
+
         // Traitement des autres jetons en fonction de l'état
-        return match($this->state) {
+        return match ($this->state) {
             LexerState::START => $this->processStartToken(),
             LexerState::REQUEST_LINE => $this->processRequestLineToken(),
             LexerState::STATUS_LINE => $this->processStatusLineToken(),
             LexerState::HEADERS => $this->processHeaderToken(),
             default => throw new LexerException(
-                "État du lexer non géré", 
-                $this->line, 
-                $this->position, 
-                $this->getContextSnippet()
-            )
+                "État du lexer non géré",
+                $this->line,
+                $this->position,
+                $this->getContextSnippet(),
+            ),
         };
     }
-    
+
     /**
      * Gère les transitions d'état après la détection d'un retour à la ligne
      */
@@ -154,35 +154,35 @@ class Lexer
             }
         }
     }
-    
+
     /**
      * Traite un token dans l'état initial
      */
     private function processStartToken(): Token
     {
         $start = $this->position;
-        
+
         // Lire un mot jusqu'au prochain espace
         $this->readUntilWhitespace();
         $value = substr($this->input, $start, $this->position - $start);
-        
+
         // Déterminer si c'est une méthode SIP ou une version SIP
         if (SipMethod::isValid($value)) {
-                $this->state = LexerState::REQUEST_LINE;
+            $this->state = LexerState::REQUEST_LINE;
             return new Token(TokenType::METHOD, $value, $start, $this->line);
-        } else if (strtoupper(substr($value, 0, 3)) === 'SIP') {
+        } elseif (strtoupper(substr($value, 0, 3)) === 'SIP') {
             $this->state = LexerState::STATUS_LINE;
             return new Token(TokenType::SIP_VERSION, $value, $start, $this->line);
         } else {
             throw new LexerException(
-                "Impossible de reconnaître la ligne de départ", 
-                $this->line, 
-                $start, 
-                $value
+                "Impossible de reconnaître la ligne de départ",
+                $this->line,
+                $start,
+                $value,
             );
         }
     }
-    
+
     /**
      * Traite un token dans l'état de ligne de requête
      */
@@ -190,7 +190,7 @@ class Lexer
     {
         static $requestLinePart = 0;
         $start = $this->position;
-        
+
         if ($requestLinePart === 0) {
             // Nous attendons l'URI après la méthode
             $this->readUntilWhitespace();
@@ -205,7 +205,7 @@ class Lexer
             return new Token(TokenType::SIP_VERSION, $value, $start, $this->line);
         }
     }
-    
+
     /**
      * Traite un token dans l'état de ligne de statut
      */
@@ -213,22 +213,22 @@ class Lexer
     {
         static $statusLinePart = 0;
         $start = $this->position;
-        
+
         if ($statusLinePart === 0) {
             // Nous attendons le code de statut après la version SIP
             $this->readUntilWhitespace();
             $value = substr($this->input, $start, $this->position - $start);
-            
+
             // Vérifier que le code d'état est un nombre
             if (!preg_match('/^\d{3}$/', $value)) {
                 throw new LexerException(
-                    "Code d'état SIP invalide", 
-                    $this->line, 
-                    $start, 
-                    $value
+                    "Code d'état SIP invalide",
+                    $this->line,
+                    $start,
+                    $value,
                 );
             }
-            
+
             $statusLinePart = 1;
             return new Token(TokenType::STATUS_CODE, $value, $start, $this->line);
         } else {
@@ -239,7 +239,7 @@ class Lexer
             return new Token(TokenType::REASON_PHRASE, $value, $start, $this->line);
         }
     }
-    
+
     /**
      * Traite un token dans l'état d'en-tête
      */
@@ -265,7 +265,7 @@ class Lexer
                     "Nom d'en-tête vide",
                     $this->line,
                     $start,
-                    "près de \"" . $this->getContextSnippet() . "\""
+                    "près de \"" . $this->getContextSnippet() . "\"",
                 );
             }
 
@@ -279,7 +279,7 @@ class Lexer
             return new Token(TokenType::HEADER_VALUE, $value, $start, $this->line);
         }
     }
-    
+
     /**
      * Extrait le token du corps du message
      */
@@ -298,27 +298,27 @@ class Lexer
     private function readUntilWhitespace(): void
     {
         while (
-            $this->position < $this->length && 
-            !($this->current() === ' ' || $this->current() === "\t") && 
+            $this->position < $this->length &&
+            !($this->current() === ' ' || $this->current() === "\t") &&
             !($this->current() === "\r" && $this->peek() === "\n")
         ) {
             $this->position++;
         }
     }
-    
+
     /**
      * Lit les caractères jusqu'à ce qu'un délimiteur de ligne soit trouvé
      */
     private function readUntilDelimiter(): void
     {
         while (
-            $this->position < $this->length && 
+            $this->position < $this->length &&
             !($this->current() === "\r" && $this->peek() === "\n")
         ) {
             $this->position++;
         }
     }
-    
+
     /**
      * Récupère le caractère à la position actuelle
      */
@@ -338,7 +338,7 @@ class Lexer
         }
         return $this->input[$this->position + $offset];
     }
-    
+
     /**
      * Vérifie si le pattern correspond au texte à la position actuelle
      */
@@ -359,7 +359,7 @@ class Lexer
     {
         $start = max(0, $this->position - $contextLength);
         $end = min($this->length, $this->position + $contextLength);
-        
+
         return substr($this->input, $start, $end - $start);
     }
 }

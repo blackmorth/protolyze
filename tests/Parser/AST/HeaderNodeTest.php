@@ -25,7 +25,7 @@ class HeaderNodeTest extends TestCase
     public function testAcceptVisitorCallsVisitHeader()
     {
         $header = new HeaderNode('Via', 'SIP/2.0/UDP proxy.server.com');
-        
+
         $visitor = $this->createMock(VisitorInterface::class);
         $visitor->expects($this->once())
             ->method('visitHeader')

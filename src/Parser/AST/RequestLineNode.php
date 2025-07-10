@@ -19,9 +19,8 @@ class RequestLineNode implements Node
     public function __construct(
         public readonly string $method,
         public readonly string $uri,
-        public readonly string $version
-    ) {
-    }
+        public readonly string $version,
+    ) {}
 
     /**
      * Implémentation de la méthode accept du pattern Visitor

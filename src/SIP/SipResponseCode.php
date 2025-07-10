@@ -4,7 +4,7 @@ namespace Protolyze\SIP;
 
 /**
  * Enumération représentant les codes de réponse SIP standards et extensions
- * 
+ *
  * @link https://www.iana.org/assignments/sip-parameters/sip-parameters.xhtml#sip-parameters-6
  */
 enum SipResponseCode: int
@@ -89,7 +89,7 @@ enum SipResponseCode: int
 
     /**
      * Retourne la catégorie du code de réponse SIP
-     * 
+     *
      * @return string Une des catégories : 1xx, 2xx, ..., 6xx
      */
     public function getCategory(): string

@@ -16,7 +16,7 @@ class DebugVisitor implements VisitorInterface
     private string $output = '';
     private int $indentLevel = 0;
     private string $indentStr = '  '; // 2 espaces par niveau d'indentation
-    
+
     /**
      * Visite un nœud de message SIP et construit une représentation hiérarchique
      */
@@ -24,18 +24,18 @@ class DebugVisitor implements VisitorInterface
     {
         $this->output = '';
         $this->indentLevel = 0;
-        
+
         $this->writeLine('SipMessageNode {');
         $this->indentLevel++;
-        
+
         $this->writeLine('type: ' . ($node->isRequest() ? 'REQUEST' : 'RESPONSE'));
-        
+
         // Visiter la ligne de départ
         $this->writeLine('startLine:');
         $this->indentLevel++;
         $node->startLine->accept($this);
         $this->indentLevel--;
-        
+
         // Visiter les en-têtes
         $this->writeLine('headers: [');
         $this->indentLevel++;
@@ -44,7 +44,7 @@ class DebugVisitor implements VisitorInterface
         }
         $this->indentLevel--;
         $this->writeLine(']');
-        
+
         // Visiter le corps s'il existe
         if ($node->body !== null) {
             $this->writeLine('body:');
@@ -54,13 +54,13 @@ class DebugVisitor implements VisitorInterface
         } else {
             $this->writeLine('body: null');
         }
-        
+
         $this->indentLevel--;
         $this->writeLine('}');
-        
+
         return $this->output;
     }
-    
+
     /**
      * Visite un nœud de ligne de requête
      */
@@ -68,17 +68,17 @@ class DebugVisitor implements VisitorInterface
     {
         $this->writeLine('RequestLineNode {');
         $this->indentLevel++;
-        
+
         $this->writeLine('method: ' . $node->method);
         $this->writeLine('uri: ' . $node->uri);
         $this->writeLine('version: ' . $node->version);
-        
+
         $this->indentLevel--;
         $this->writeLine('}');
-        
+
         return $this->output;
     }
-    
+
     /**
      * Visite un nœud de ligne de statut
      */
@@ -86,17 +86,17 @@ class DebugVisitor implements VisitorInterface
     {
         $this->writeLine('StatusLineNode {');
         $this->indentLevel++;
-        
+
         $this->writeLine('version: ' . $node->version);
         $this->writeLine('statusCode: ' . $node->statusCode);
         $this->writeLine('reasonPhrase: ' . $node->reasonPhrase);
-        
+
         $this->indentLevel--;
         $this->writeLine('}');
-        
+
         return $this->output;
     }
-    
+
     /**
      * Visite un nœud d'en-tête
      */
@@ -104,16 +104,16 @@ class DebugVisitor implements VisitorInterface
     {
         $this->writeLine('HeaderNode {');
         $this->indentLevel++;
-        
+
         $this->writeLine('name: ' . $node->name);
         $this->writeLine('value: ' . $node->value);
-        
+
         $this->indentLevel--;
         $this->writeLine('}');
-        
+
         return $this->output;
     }
-    
+
     /**
      * Visite un nœud de corps
      */
@@ -121,9 +121,9 @@ class DebugVisitor implements VisitorInterface
     {
         $this->writeLine('BodyNode {');
         $this->indentLevel++;
-        
+
         $this->writeLine('contentType: ' . $node->contentType);
-        
+
         // Limiter l'affichage du contenu pour éviter de saturer la sortie
         $content = $node->content;
         if (strlen($content) > 100) {
@@ -132,13 +132,13 @@ class DebugVisitor implements VisitorInterface
         // Échapper les caractères spéciaux
         $content = addcslashes($content, "\r\n\t");
         $this->writeLine('content: "' . $content . '"');
-        
+
         $this->indentLevel--;
         $this->writeLine('}');
-        
+
         return $this->output;
     }
-    
+
     /**
      * Écrit une ligne indentée dans la sortie
      */
@@ -147,7 +147,7 @@ class DebugVisitor implements VisitorInterface
         $indent = str_repeat($this->indentStr, $this->indentLevel);
         $this->output .= $indent . $text . PHP_EOL;
     }
-    
+
     /**
      * Retourne la représentation textuelle de l'AST
      */
@@ -155,4 +155,4 @@ class DebugVisitor implements VisitorInterface
     {
         return $this->output;
     }
-} 
+}

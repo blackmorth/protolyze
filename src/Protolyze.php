@@ -4,17 +4,18 @@ namespace Protolyze;
 
 use Protolyze\Debug\Debug;
 use Protolyze\Lexer\Lexer;
+use Protolyze\Lexer\LexerInterface;
 use Protolyze\Lexer\Token;
 use Protolyze\Parser\AST\SipMessageNode;
 use Protolyze\Parser\Parser;
+use Protolyze\Parser\ParserInterface;
+use Protolyze\Visitor\DotGraphVisitor;
 use Protolyze\Visitor\JsonVisitor;
 use Protolyze\Visitor\PrintVisitor;
 use Protolyze\Visitor\VisitorInterface;
 
 class Protolyze
 {
-    private const DOT_GRAPH_NOT_IMPLEMENTED = "La génération de graphes DOT n'est pas encore implémentée.";
-
     /**
      * Active ou désactive le mode de débogage verbeux
      *
@@ -137,21 +138,30 @@ class Protolyze
      * Génère une représentation graphique de l'AST au format DOT (Graphviz)
      *
      * @param  SipMessageNode $ast L'AST à visualiser
-     * @return string Le graphe au format DOT ou un message d'erreur
+     * @return string Le graphe au format DOT
      */
     public function generateDotGraph(SipMessageNode $ast): string
     {
-        // Cette méthode pourrait être implémentée pour générer une visualisation
-        // graphique de l'AST. Ce serait utile pour des messages SIP complexes.
-        return self::DOT_GRAPH_NOT_IMPLEMENTED;
+        $visitor = $this->createDotGraphVisitor();
+        return $this->visit($ast, $visitor);
+    }
+
+    /**
+     * Crée une instance de DotGraphVisitor
+     *
+     * @return DotGraphVisitor Une nouvelle instance de DotGraphVisitor
+     */
+    protected function createDotGraphVisitor(): DotGraphVisitor
+    {
+        return new DotGraphVisitor();
     }
 
     /**
      * Crée une instance de Parser
      *
-     * @return Parser Une nouvelle instance de Parser
+     * @return ParserInterface Une nouvelle instance de Parser
      */
-    protected function createParser(): Parser
+    protected function createParser(): ParserInterface
     {
         return new Parser();
     }
@@ -160,9 +170,9 @@ class Protolyze
      * Crée une instance de Lexer
      *
      * @param  string $sipMessage Le message SIP à analyser
-     * @return Lexer Une nouvelle instance de Lexer
+     * @return LexerInterface Une nouvelle instance de Lexer
      */
-    protected function createLexer(string $sipMessage): Lexer
+    protected function createLexer(string $sipMessage): LexerInterface
     {
         return new Lexer($sipMessage);
     }
