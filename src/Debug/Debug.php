@@ -34,7 +34,7 @@ class Debug
     /**
      * Mode verbeux (niveau de détail)
      */
-    private static bool $_verbose = false;
+    private static bool $verbose = false;
 
     /**
      * Active le mode verbeux
@@ -44,7 +44,7 @@ class Debug
      */
     public static function enableVerbose(bool $enable = true): void
     {
-        self::$_verbose = $enable;
+        self::$verbose = $enable;
     }
 
     /**
@@ -54,7 +54,7 @@ class Debug
      */
     public static function isVerbose(): bool
     {
-        return self::$_verbose;
+        return self::$verbose;
     }
 
     /**
@@ -77,14 +77,15 @@ class Debug
             $type = $token->type->name;
             $position = $token->startPosition;
             $line = $token->line;
-            $value = self::_formatTokenValue($token);
+            $value = self::formatTokenValue($token);
 
             if ($colorize) {
-                $type = self::_colorizeTokenType($token->type);
-                $value = self::_colorizeTokenValue($token);
+                $type = self::colorizeTokenType($token->type);
+                $value = self::colorizeTokenValue($token);
             }
 
-            $output .= sprintf($format, $type, $position, $line, $value) . PHP_EOL;
+            $formatted = sprintf($format, $type, $position, $line, $value);
+            $output .= $formatted . PHP_EOL;
         }
 
         return $output;
@@ -111,7 +112,7 @@ class Debug
      */
     public static function log(string $message, mixed $data = null): void
     {
-        if (!self::$_verbose) {
+        if (!self::$verbose) {
             return;
         }
 
@@ -135,7 +136,7 @@ class Debug
      * @param Token $token The token whose value to format
      * @return string Formatted token value
      */
-    private static function _formatTokenValue(Token $token): string
+    private static function formatTokenValue(Token $token): string
     {
         $value = $token->value;
 
@@ -156,7 +157,7 @@ class Debug
      * @param TokenType $type The token type to colorize
      * @return string Colorized token type string
      */
-    private static function _colorizeTokenType(TokenType $type): string
+    private static function colorizeTokenType(TokenType $type): string
     {
         $colors = [
             TokenType::METHOD->name => "\033[1;32m",        // Vert gras
@@ -185,9 +186,9 @@ class Debug
      * @param Token $token The token whose value to colorize
      * @return string Colorized token value string
      */
-    private static function _colorizeTokenValue(Token $token): string
+    private static function colorizeTokenValue(Token $token): string
     {
-        $value = self::_formatTokenValue($token);
+        $value = self::formatTokenValue($token);
 
         $colors = [
             TokenType::METHOD->name => "\033[0;32m",        // Vert
@@ -203,6 +204,7 @@ class Debug
 
         $reset = "\033[0m";
 
-        return ($colors[$token->type->name] ?? '') . $value . $reset;
+        $color = $colors[$token->type->name] ?? '';
+        return $color . $value . $reset;
     }
 }
