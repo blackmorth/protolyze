@@ -16,7 +16,8 @@ class BodyNode implements Node
     public function __construct(
         public readonly string $content,
         public readonly string $contentType = "application/sdp",
-    ) {}
+    ) {
+    }
 
     /**
      * Implémentation de la méthode accept du pattern Visitor

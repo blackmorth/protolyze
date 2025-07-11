@@ -19,7 +19,7 @@ class TokenTypeTest extends TestCase
         ];
 
         foreach ($requiredTypes as $type) {
-            $this->assertTrue(defined("Protolyze\Lexer\TokenType::$type"), "Le type de token $type devrait être défini");
+            $this->assertTrue(defined("Protolyze\Lexer\TokenType::$type"), "Le token $type devrait être défini");
         }
     }
 

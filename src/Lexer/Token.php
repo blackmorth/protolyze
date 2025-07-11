@@ -27,10 +27,11 @@ class Token
      */
     public function __construct(
         public readonly TokenType $type,
-        public readonly string    $value,
-        public readonly int       $startPosition,
-        public readonly int       $line,
-    ) {}
+        public readonly string $value,
+        public readonly int $startPosition,
+        public readonly int $line,
+    ) {
+    }
 
     /**
      * Convertit le token en une représentation lisible.

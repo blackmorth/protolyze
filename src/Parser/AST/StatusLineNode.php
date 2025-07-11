@@ -21,7 +21,8 @@ class StatusLineNode implements Node
         public readonly string $version,
         public readonly SipResponseCode $statusCode,
         public readonly string $reasonPhrase,
-    ) {}
+    ) {
+    }
 
     /**
      * Implémentation de la méthode accept du pattern Visitor

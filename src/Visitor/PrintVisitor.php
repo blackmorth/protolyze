@@ -18,7 +18,9 @@ class PrintVisitor implements VisitorInterface
     /**
      * @param bool $formatOutput Si true, ajoute des retours à la ligne supplémentaires pour une meilleure lisibilité
      */
-    public function __construct(private readonly bool $formatOutput = false) {}
+    public function __construct(private readonly bool $formatOutput = false)
+    {
+    }
 
     /**
      * Visite un nœud de message SIP et construit la représentation complète

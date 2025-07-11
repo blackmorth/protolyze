@@ -148,7 +148,8 @@ class Lexer implements LexerInterface
 
             // Si nous trouvons une ligne vide (CRLF juste après un autre CRLF),
             // nous passons au corps du message
-            if ($this->match("\r\n", $this->position - 2)) {  // Vérifier si les 2 caractères précédant le CRLF actuel étaient aussi un CRLF
+            // Vérifier si les 2 caractères précédant le CRLF actuel étaient aussi un CRLF
+            if ($this->match("\r\n", $this->position - 2)) {
                 $this->state = LexerState::BODY;
                 //$this->emptyLineFound = true;
             }

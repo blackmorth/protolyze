@@ -20,7 +20,8 @@ class RequestLineNode implements Node
         public readonly string $method,
         public readonly string $uri,
         public readonly string $version,
-    ) {}
+    ) {
+    }
 
     /**
      * Implémentation de la méthode accept du pattern Visitor

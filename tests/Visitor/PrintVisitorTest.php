@@ -67,6 +67,5 @@ class PrintVisitorTest extends TestCase
             $result,
             "Le résultat généré par PrintVisitor ne correspond pas à la sortie attendue. Résultat : \n$result",
         );
-
     }
 }

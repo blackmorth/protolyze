@@ -51,7 +51,6 @@ class Parser implements ParserInterface
         }
 
         throw new ParserException("Message SIP vide");
-
     }
 
     /**

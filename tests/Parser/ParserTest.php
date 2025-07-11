@@ -162,7 +162,4 @@ class ParserTest extends TestCase
         $input = "SIP/2.0 9999 Unknown\r\n";
         $parser->parse($input); // 9999 n'est pas un code valide
     }
-
-
-
 }
