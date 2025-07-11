@@ -6,21 +6,25 @@ on:
   pull_request:
     branches: [ main, develop ]
 
+# Permissions needed for GitHub Pages deployment
+permissions:
+  contents: write
+
 jobs:
   test:
     runs-on: ubuntu-latest
-    
+
     strategy:
       matrix:
         php-version: [8.4]
         # PHP 8.4 est encore expérimental, cette configuration pourrait nécessiter des ajustements
-      
+
       # Permettre aux tests PHP 8.4 d'échouer sans faire échouer tout le workflow
       fail-fast: false
-        
+
     steps:
     - uses: actions/checkout@v3
-    
+
     - name: Configuration de PHP ${{ matrix.php-version }}
       uses: shivammathur/setup-php@v2
       with:
@@ -28,62 +32,62 @@ jobs:
         extensions: xdebug
         coverage: xdebug
       continue-on-error: ${{ matrix.php-version == '8.4' }}
-    
+
     - name: Validation de composer.json
       run: composer validate --strict
-    
+
     - name: Installation des dépendances
       run: composer install --prefer-dist --no-progress
       continue-on-error: ${{ matrix.php-version == '8.4' }}
-    
+
     - name: Exécution des tests
       run: vendor/bin/phpunit --coverage-clover=coverage.xml
       continue-on-error: ${{ matrix.php-version == '8.4' }}
-      
+
     - name: Envoi des résultats de couverture à Codecov
       uses: codecov/codecov-action@v5
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
         fail_ci_if_error: false
       continue-on-error: ${{ matrix.php-version == '8.4' }}
-  
+
   lint:
     runs-on: ubuntu-latest
-    
+
     steps:
     - uses: actions/checkout@v3
-    
+
     - name: Configuration de PHP
       uses: shivammathur/setup-php@v2
       with:
         php-version: 8.4
         tools: cs2pr
-    
+
     - name: Installation des dépendances
       run: composer install --prefer-dist --no-progress
-    
+
     - name: Vérification du style de code PHP_CodeSniffer
       run: |
         composer require --dev squizlabs/php_codesniffer
         vendor/bin/phpcs --standard=PSR12 --report=checkstyle src tests | cs2pr
-  
+
   docs:
     runs-on: ubuntu-latest
-    
+
     steps:
     - uses: actions/checkout@v3
-    
+
     - name: Configuration de PHP
       uses: shivammathur/setup-php@v2
       with:
         php-version: 8.4
-    
+
     - name: Installation des dépendances
       run: composer install --prefer-dist --no-progress
-    
+
     - name: Génération de la documentation
       run: php bin/generate-docs.php
-    
+
     - name: Déploiement de la documentation sur GitHub Pages
       if: github.ref == 'refs/heads/main'
       uses: JamesIves/github-pages-deploy-action@v4
