@@ -14,7 +14,7 @@ use UniversalMime\UniversalMime;
 /**
  * Captures de test : tests/fixtures/*.sip sont des messages bruts collés, en CRLF.
  */
-final class Capture
+final class CaptureFixtures
 {
     public static function analyze(string $fixture): Analysis
     {

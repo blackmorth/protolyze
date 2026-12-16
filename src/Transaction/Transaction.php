@@ -86,22 +86,6 @@ final class Transaction
         return $this->cancel;
     }
 
-    /**
-     * Toutes les étapes, dans l'ordre de la capture.
-     *
-     * @return list<SipEvent>
-     */
-    public function events(): array
-    {
-        $events = [$this->request, ...$this->provisionalResponses, ...$this->finalResponses, ...$this->retransmissions];
-        if ($this->ack !== null) {
-            $events[] = $this->ack;
-        }
-        usort($events, static fn (SipEvent $a, SipEvent $b): int => $a->index <=> $b->index);
-
-        return $events;
-    }
-
     /** @internal Analyzer */
     public function recordRetransmission(SipEvent $event): void
     {

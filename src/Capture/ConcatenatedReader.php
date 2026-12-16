@@ -37,12 +37,14 @@ final class ConcatenatedReader
 
     /**
      * @return \Generator<int, CapturedMessage>
+     *
+     * @throws UnreadableCapture
      */
     public static function readFile(string $path): \Generator
     {
         $handle = @fopen($path, 'rb');
         if ($handle === false) {
-            throw new \RuntimeException("impossible d'ouvrir {$path}");
+            throw new UnreadableCapture("impossible d'ouvrir {$path}");
         }
         try {
             yield from self::read($handle, basename($path));

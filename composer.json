@@ -3,20 +3,43 @@
   "description": "Analyse de captures SIP : transactions, dialogues, requêtes sans réponse, ACK ou BYE manquants. Construit sur universal-mime.",
   "type": "library",
   "license": "MIT",
-  "keywords": ["sip", "rfc3261", "dialog", "transaction", "call-flow", "voip"],
-  "authors": [{ "name": "Blackmorth" }],
+  "keywords": [
+    "sip",
+    "rfc3261",
+    "dialog",
+    "transaction",
+    "call-flow",
+    "voip"
+  ],
+  "authors": [
+    {
+      "name": "Blackmorth"
+    }
+  ],
   "require": {
     "php": ">=8.2",
     "universalmime/universalmime": "^1.3"
   },
   "require-dev": {
-    "phpunit/phpunit": "^11.0",
+    "friendsofphp/php-cs-fixer": "^3.89",
     "phpstan/phpstan": "^2.1",
-    "friendsofphp/php-cs-fixer": "^3.89"
+    "phpstan/phpstan-phpunit": "^2.0",
+    "phpstan/phpstan-strict-rules": "^2.0",
+    "phpunit/phpunit": "^11.0"
   },
-  "autoload": { "psr-4": { "Protolyze\\": "src/" } },
-  "autoload-dev": { "psr-4": { "Protolyze\\Tests\\": "tests/" } },
-  "bin": ["bin/protolyze"],
+  "autoload": {
+    "psr-4": {
+      "Protolyze\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Protolyze\\Tests\\": "tests/"
+    }
+  },
+  "bin": [
+    "bin/protolyze"
+  ],
   "scripts": {
     "test": "phpunit",
     "stan": "phpstan analyse",
@@ -27,5 +50,7 @@
       "@test"
     ]
   },
-  "config": { "sort-packages": true }
+  "config": {
+    "sort-packages": true
+  }
 }

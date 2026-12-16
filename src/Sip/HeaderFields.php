@@ -54,6 +54,8 @@ final class HeaderFields
     /**
      * Coupe sur le séparateur, sauf entre guillemets ou entre chevrons (l'URI d'un name-addr a ses propres ";").
      *
+     * @param ','|';' $separator
+     *
      * @return non-empty-list<string>
      */
     private static function splitOutside(string $value, string $separator): array
@@ -64,6 +66,6 @@ final class HeaderFields
         // Une chaîne entre guillemets ou entre chevrons est sautée en bloc ((*SKIP)(*F)) : seuls restent les séparateurs du dehors.
         $pieces = preg_split('/(?:"(?:[^"\\\\]|\\\\.)*+"?|<[^>]*+>?)(*SKIP)(*F)|' . preg_quote($separator, '/') . '/s', $value);
 
-        return $pieces === false || $pieces === [] ? [$value] : $pieces;
+        return $pieces === false ? [$value] : $pieces;
     }
 }

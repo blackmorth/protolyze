@@ -25,4 +25,15 @@ final class SipEvent
     {
         return $this->captured->origin ?? '#' . ($this->index + 1);
     }
+
+    /**
+     * "INVITE appel.log:12 2026-12-16 10:00:01.234+00:00" : méthode ou statut, référence, heure si connue.
+     * Le fuseau est toujours écrit : un journal en heure locale et un autre en UTC ne se confondent pas.
+     */
+    public function describe(): string
+    {
+        $time = $this->captured->time?->format('Y-m-d H:i:s.vP');
+
+        return $this->sip->summary() . ' ' . $this->reference() . ($time !== null ? " {$time}" : '');
+    }
 }

@@ -6,8 +6,6 @@ namespace Protolyze\Finding;
 
 use Protolyze\Analysis\Analysis;
 use Protolyze\Capture\SipEvent;
-use Protolyze\Dialog\Dialog;
-use Protolyze\Dialog\DialogKey;
 use Protolyze\Dialog\DialogState;
 use Protolyze\Transaction\Transaction;
 
@@ -23,13 +21,9 @@ final class FindingDetector
      */
     public static function detect(Analysis $analysis): array
     {
-        $dialogs = [];
-        foreach ($analysis->dialogs as $dialog) {
-            $dialogs[$dialog->key->value] = $dialog;
-        }
         $findings = [];
         foreach ($analysis->transactions as $transaction) {
-            array_push($findings, ...self::transactionFindings($transaction, $dialogs));
+            array_push($findings, ...self::transactionFindings($transaction, $analysis));
         }
         foreach ($analysis->dialogs as $dialog) {
             $transactions = $dialog->transactions();
@@ -40,8 +34,8 @@ final class FindingDetector
                     FindingKind::DialogNotTerminated,
                     $dialog->callId,
                     "dialogue confirmé (tags {$dialog->callerTag} / {$dialog->calleeTag}) sans BYE abouti : "
-                        . ($dialog->startedBeforeCapture() ? 'vu dès ' : 'ouvert par ') . self::describe($start)
-                        . ($last !== $start ? ', dernière requête ' . self::describe($last) : ''),
+                        . ($dialog->startedBeforeCapture() ? 'vu dès ' : 'ouvert par ') . $start->describe()
+                        . ($last !== $start ? ', dernière requête ' . $last->describe() : ''),
                     $last !== $start ? [$start, $last] : [$start],
                 );
             }
@@ -50,7 +44,7 @@ final class FindingDetector
                 $findings[] = new Finding(
                     FindingKind::RequestAfterDialogEnd,
                     $dialog->callId,
-                    self::describe($late) . ' après la fin du dialogue' . ($end !== null ? ' (' . self::describe($end) . ')' : ''),
+                    $late->describe() . ' après la fin du dialogue' . ($end !== null ? ' (' . $end->describe() . ')' : ''),
                     $end !== null ? [$late, $end] : [$late],
                 );
             }
@@ -59,7 +53,7 @@ final class FindingDetector
             $findings[] = new Finding(
                 FindingKind::ResponseWithoutRequest,
                 $response->sip->callId,
-                self::describe($response) . " (CSeq {$response->sip->cseqNumber} {$response->sip->cseqMethod}) sans sa requête",
+                $response->describe() . " (CSeq {$response->sip->cseqNumber} {$response->sip->cseqMethod}) sans sa requête",
                 [$response],
             );
         }
@@ -67,7 +61,7 @@ final class FindingDetector
             $findings[] = new Finding(
                 FindingKind::AckWithoutInvite,
                 $ack->sip->callId,
-                self::describe($ack) . " (CSeq {$ack->sip->cseqNumber}) sans INVITE ni dialogue correspondant",
+                $ack->describe() . " (CSeq {$ack->sip->cseqNumber}) sans INVITE ni dialogue correspondant",
                 [$ack],
             );
         }
@@ -77,11 +71,9 @@ final class FindingDetector
     }
 
     /**
-     * @param array<string, Dialog> $dialogs par clé
-     *
      * @return list<Finding>
      */
-    private static function transactionFindings(Transaction $transaction, array $dialogs): array
+    private static function transactionFindings(Transaction $transaction, Analysis $analysis): array
     {
         $findings = [];
         $request = $transaction->request;
@@ -94,7 +86,7 @@ final class FindingDetector
             $findings[] = new Finding(
                 FindingKind::NoFinalResponse,
                 $callId,
-                self::describe($request) . ' sans réponse finale' . ($last !== null ? ', dernière réponse ' . self::describe($last) : ', aucune réponse'),
+                $request->describe() . ' sans réponse finale' . ($last !== null ? ', dernière réponse ' . $last->describe() : ', aucune réponse'),
                 $last !== null ? [$request, $last] : [$request],
             );
         }
@@ -102,13 +94,11 @@ final class FindingDetector
         if ($transaction->method() === 'INVITE') {
             $successes = $transaction->successResponses();
             foreach ($successes as $success) {
-                $dialogKey = DialogKey::of($success->sip);
-                $dialog = $dialogKey !== null ? $dialogs[$dialogKey->value] ?? null : null;
-                if ($dialog?->ackFor($success) === null) {
+                if ($analysis->dialogOf($success->sip)?->ackFor($success) === null) {
                     $findings[] = new Finding(
                         FindingKind::NoAckForSuccess,
                         $callId,
-                        self::describe($success) . ' à ' . self::describe($request) . ' sans ACK',
+                        $success->describe() . ' à ' . $request->describe() . ' sans ACK',
                         [$success, $request],
                     );
                 }
@@ -117,7 +107,7 @@ final class FindingDetector
                 $findings[] = new Finding(
                     FindingKind::NoAckForFailure,
                     $callId,
-                    self::describe($finals[0]) . ' à ' . self::describe($request) . ' sans ACK',
+                    $finals[0]->describe() . ' à ' . $request->describe() . ' sans ACK',
                     [$finals[0], $request],
                 );
             }
@@ -127,7 +117,7 @@ final class FindingDetector
                 $findings[] = new Finding(
                     FindingKind::AnsweredAfterCancel,
                     $callId,
-                    self::describe($answeredAfter[0]) . ' à ' . self::describe($request) . ' après ' . self::describe($cancel),
+                    $answeredAfter[0]->describe() . ' à ' . $request->describe() . ' après ' . $cancel->describe(),
                     [$cancel, $answeredAfter[0]],
                 );
             }
@@ -138,22 +128,12 @@ final class FindingDetector
             $findings[] = new Finding(
                 FindingKind::Retransmission,
                 $callId,
-                \count($retransmissions) . ' retransmission(s) dans la transaction ' . self::describe($request)
-                    . ' : ' . implode(', ', array_map(self::describe(...), $retransmissions)),
+                \count($retransmissions) . ' retransmission(s) dans la transaction ' . $request->describe()
+                    . ' : ' . implode(', ', array_map(static fn (SipEvent $event): string => $event->describe(), $retransmissions)),
                 [$request, ...$retransmissions],
             );
         }
 
         return $findings;
-    }
-
-    /**
-     * "INVITE #3 2026-12-16 10:00:01.234+00:00" : la méthode ou le statut, la référence, l'heure si connue.
-     */
-    public static function describe(SipEvent $event): string
-    {
-        $time = $event->captured->time?->format('Y-m-d H:i:s.vP');
-
-        return $event->sip->summary() . ' ' . $event->reference() . ($time !== null ? " {$time}" : '');
     }
 }

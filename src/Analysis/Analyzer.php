@@ -99,19 +99,13 @@ final class Analyzer
 
             return;
         }
-        $dialogKey = DialogKey::of($sip);
-        if ($dialogKey === null) {
+        $key = DialogKey::of($sip);
+        if ($key === null) {
             return;
         }
-        $dialog = $this->dialogs[$dialogKey->value] ?? null;
+        $dialog = $this->dialogs[$key->value] ?? null;
         if ($dialog === null && \in_array($sip->method, self::INVITE_DIALOG_METHODS, true)) {
-            $dialog = $this->dialogs[$dialogKey->value] = new Dialog(
-                $dialogKey,
-                $sip->callId,
-                (string) $sip->from->tag,
-                (string) $sip->to->tag,
-                null
-            );
+            $dialog = $this->openDialog($key, $sip, null);
         }
         $dialog?->addTransaction($transaction);
     }
@@ -127,8 +121,7 @@ final class Analyzer
 
             return;
         }
-        $dialogKey = DialogKey::of($ack->sip);
-        $dialog = $dialogKey !== null ? $this->dialogs[$dialogKey->value] ?? null : null;
+        $dialog = $this->dialogOf($ack->sip);
         if ($dialog === null) {
             $this->strayAcks[] = $ack;
 
@@ -154,8 +147,7 @@ final class Analyzer
 
             return;
         }
-        $dialogKey = DialogKey::of($response->sip);
-        $dialog = $dialogKey !== null ? $this->dialogs[$dialogKey->value] ?? null : null;
+        $dialog = $this->dialogOf($response->sip);
         $endsDialog = ($transaction->method() === 'BYE' && $status >= 200)
             || \in_array($status, [408, 481], true); // §12.2.1.2 : le dialogue n'existe plus en face
         if ($dialog !== null && $endsDialog) {
@@ -173,21 +165,39 @@ final class Analyzer
 
             return;
         }
-        $dialogKey = DialogKey::of($sip);
-        if ($dialogKey === null || $status === 100) {
+        $key = DialogKey::of($sip);
+        if ($status === 100 || $key === null) {
             return;
         }
-        $dialog = $this->dialogs[$dialogKey->value] ??= new Dialog(
-            $dialogKey,
-            $sip->callId,
-            (string) $sip->from->tag,
-            (string) $sip->to->tag,
-            $invite
-        );
+        $dialog = $this->dialogs[$key->value] ?? null;
+        if ($dialog === null) {
+            $dialog = $this->openDialog($key, $sip, $invite);
+            $this->dialogsByInvite[spl_object_id($invite)][] = $dialog;
+        }
         $dialog->addTransaction($invite);
-        $this->dialogsByInvite[spl_object_id($invite)][] = $dialog;
         if ($status >= 200) {
             $dialog->confirm();
         }
+    }
+
+    private function dialogOf(SipMessage $message): ?Dialog
+    {
+        $key = DialogKey::of($message);
+
+        return $key !== null ? $this->dialogs[$key->value] ?? null : null;
+    }
+
+    /**
+     * L'appelant est côté From du message qui ouvre le dialogue.
+     */
+    private function openDialog(DialogKey $key, SipMessage $message, ?Transaction $creatingInvite): Dialog
+    {
+        return $this->dialogs[$key->value] = new Dialog(
+            $key,
+            $message->callId,
+            (string) $message->from->tag,
+            (string) $message->to->tag,
+            $creatingInvite
+        );
     }
 }

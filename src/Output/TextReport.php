@@ -7,7 +7,6 @@ namespace Protolyze\Output;
 use Protolyze\Analysis\Analysis;
 use Protolyze\Capture\SipEvent;
 use Protolyze\Dialog\Dialog;
-use Protolyze\Finding\FindingDetector;
 use Protolyze\Transaction\Transaction;
 
 /**
@@ -59,7 +58,7 @@ final class TextReport
 
         return "dialogue {$dialog->callerTag} / {$dialog->calleeTag} : {$dialog->state()->value}"
             . ($dialog->startedBeforeCapture() ? ', commencé avant la capture' : '')
-            . ($end !== null ? ', fin par ' . FindingDetector::describe($end) : '');
+            . ($end !== null ? ', fin par ' . $end->describe() : '');
     }
 
     private static function transaction(Transaction $transaction): string
@@ -68,12 +67,12 @@ final class TextReport
             static fn (SipEvent $event): string => $event->sip->summary() . ' ' . $event->reference(),
             [...$transaction->provisionalResponses(), ...$transaction->finalResponses()]
         );
-        $line = FindingDetector::describe($transaction->request) . ' -> ' . ($responses === [] ? '(rien)' : implode(', ', $responses));
+        $line = $transaction->request->describe() . ' -> ' . ($responses === [] ? '(rien)' : implode(', ', $responses));
         $extras = array_filter([
             'CANCEL' => $transaction->cancel()?->reference(),
             'ACK' => $transaction->ack()?->reference(),
             'retransmissions' => $transaction->retransmissions() === [] ? null : (string) \count($transaction->retransmissions()),
-        ]);
+        ], static fn (?string $value): bool => $value !== null);
         foreach ($extras as $name => $value) {
             $line .= " ; {$name} {$value}";
         }

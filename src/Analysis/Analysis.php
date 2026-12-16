@@ -6,8 +6,10 @@ namespace Protolyze\Analysis;
 
 use Protolyze\Capture\SipEvent;
 use Protolyze\Dialog\Dialog;
+use Protolyze\Dialog\DialogKey;
 use Protolyze\Finding\Finding;
 use Protolyze\Finding\FindingDetector;
+use Protolyze\Sip\SipMessage;
 use Protolyze\Transaction\Transaction;
 
 /**
@@ -17,6 +19,8 @@ final class Analysis
 {
     /** @var ?list<Finding> */
     private ?array $findings = null;
+    /** @var ?array<string, Dialog> */
+    private ?array $dialogsByKey = null;
 
     /**
      * @param list<SipEvent> $events
@@ -42,6 +46,22 @@ final class Analysis
     public function findings(): array
     {
         return $this->findings ??= FindingDetector::detect($this);
+    }
+
+    /**
+     * Dialogue auquel appartient un message, s'il porte les deux tags d'un dialogue connu.
+     */
+    public function dialogOf(SipMessage $message): ?Dialog
+    {
+        if ($this->dialogsByKey === null) {
+            $this->dialogsByKey = [];
+            foreach ($this->dialogs as $dialog) {
+                $this->dialogsByKey[$dialog->key->value] = $dialog;
+            }
+        }
+        $key = DialogKey::of($message);
+
+        return $key !== null ? $this->dialogsByKey[$key->value] ?? null : null;
     }
 
     /**

@@ -7,7 +7,7 @@ namespace Protolyze\Tests\Analysis;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Protolyze\Dialog\DialogState;
-use Protolyze\Tests\Capture;
+use Protolyze\Tests\CaptureFixtures;
 
 final class ScenarioTest extends TestCase
 {
@@ -31,12 +31,12 @@ final class ScenarioTest extends TestCase
     #[DataProvider('scenarios')]
     public function testFindings(string $fixture, array $expectedKinds): void
     {
-        self::assertSame($expectedKinds, Capture::findingKinds(Capture::analyze($fixture)));
+        self::assertSame($expectedKinds, CaptureFixtures::findingKinds(CaptureFixtures::analyze($fixture)));
     }
 
     public function testBasicCallEndsWithTheByeAnswer(): void
     {
-        $analysis = Capture::analyze('basic-call');
+        $analysis = CaptureFixtures::analyze('basic-call');
 
         self::assertCount(1, $analysis->dialogs);
         $dialog = $analysis->dialogs[0];
@@ -49,7 +49,7 @@ final class ScenarioTest extends TestCase
 
     public function testEachProxyHopIsItsOwnTransactionInTheSameDialog(): void
     {
-        $analysis = Capture::analyze('proxy');
+        $analysis = CaptureFixtures::analyze('proxy');
 
         self::assertCount(4, $analysis->transactions);
         self::assertCount(1, $analysis->dialogs);
@@ -59,7 +59,7 @@ final class ScenarioTest extends TestCase
     public function testForkCreatesOneDialogPerCalleeTag(): void
     {
         $states = [];
-        foreach (Capture::analyze('fork-then-late-info')->dialogs as $dialog) {
+        foreach (CaptureFixtures::analyze('fork-then-late-info')->dialogs as $dialog) {
             $states[$dialog->calleeTag] = $dialog->state();
         }
 
@@ -68,7 +68,7 @@ final class ScenarioTest extends TestCase
 
     public function testFailureAckBelongsToTheInviteTransaction(): void
     {
-        $analysis = Capture::analyze('misc');
+        $analysis = CaptureFixtures::analyze('misc');
         $invite = $analysis->transactions[0];
 
         self::assertSame(3, $invite->ack()?->index);
@@ -77,7 +77,7 @@ final class ScenarioTest extends TestCase
 
     public function testRfc2543TransactionMatchesWithoutBranch(): void
     {
-        $options = Capture::analyze('misc')->transactions[1];
+        $options = CaptureFixtures::analyze('misc')->transactions[1];
 
         self::assertSame('OPTIONS', $options->method());
         self::assertCount(1, $options->finalResponses());
@@ -85,7 +85,7 @@ final class ScenarioTest extends TestCase
 
     public function testCancelIsLinkedToItsInvite(): void
     {
-        $analysis = Capture::analyze('cancel-race');
+        $analysis = CaptureFixtures::analyze('cancel-race');
 
         self::assertSame(2, $analysis->transactions[0]->cancel()?->index);
         self::assertSame('CANCEL', $analysis->transactions[1]->method());
@@ -93,7 +93,7 @@ final class ScenarioTest extends TestCase
 
     public function testDialogSeenMidwayStartsBeforeCapture(): void
     {
-        $analysis = \Protolyze\Analysis\Analyzer::analyze([Capture::message(<<<'SIP'
+        $analysis = \Protolyze\Analysis\Analyzer::analyze([CaptureFixtures::message(<<<'SIP'
             BYE sip:bob@example.com SIP/2.0
             Via: SIP/2.0/UDP alice.example.com;branch=z9hG4bKm1
             From: <sip:alice@example.com>;tag=a
@@ -107,6 +107,6 @@ final class ScenarioTest extends TestCase
 
         self::assertTrue($analysis->dialogs[0]->startedBeforeCapture());
         // Sans réponse au BYE, rien ne dit que le dialogue s'est terminé.
-        self::assertSame(['dialog-not-terminated', 'no-final-response'], Capture::findingKinds($analysis));
+        self::assertSame(['dialog-not-terminated', 'no-final-response'], CaptureFixtures::findingKinds($analysis));
     }
 }

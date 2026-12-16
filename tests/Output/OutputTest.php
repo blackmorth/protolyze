@@ -9,13 +9,13 @@ use Protolyze\Analysis\Analyzer;
 use Protolyze\Output\JsonReport;
 use Protolyze\Output\MermaidSequence;
 use Protolyze\Output\TextReport;
-use Protolyze\Tests\Capture;
+use Protolyze\Tests\CaptureFixtures;
 
 final class OutputTest extends TestCase
 {
     public function testTextReportListsTransactionsAndFindings(): void
     {
-        $text = TextReport::render(Capture::analyze('no-ack'));
+        $text = TextReport::render(CaptureFixtures::analyze('no-ack'));
 
         self::assertStringContainsString('INVITE no-ack.sip#1 -> 200 OK no-ack.sip#2', $text);
         self::assertStringContainsString('[no-ack-for-2xx]', $text);
@@ -23,7 +23,7 @@ final class OutputTest extends TestCase
 
     public function testJsonReportIsValidAndComplete(): void
     {
-        $json = json_decode(JsonReport::render(Capture::analyze('cancel-race')), true, flags: \JSON_THROW_ON_ERROR);
+        $json = json_decode(JsonReport::render(CaptureFixtures::analyze('cancel-race')), true, flags: \JSON_THROW_ON_ERROR);
 
         self::assertIsArray($json);
         self::assertSame(['transactions', 'dialogs', 'findings', 'ignored'], array_keys($json));
@@ -33,7 +33,7 @@ final class OutputTest extends TestCase
     public function testMermaidUsesCaptureAddressesAndEscapes(): void
     {
         $analysis = Analyzer::analyze([
-            Capture::message(
+            CaptureFixtures::message(
                 "MESSAGE sip:b@example.com SIP/2.0\nVia: SIP/2.0/UDP a.example.com;branch=z9hG4bK1\nFrom: <sip:a@example.com>;tag=1\nTo: <sip:b@example.com>\nCall-ID: m\nCSeq: 1 MESSAGE\nContent-Length: 0\n\n",
                 '10.0.0.1:5060',
                 'edge;1'

@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Protolyze\Output;
 
 use Protolyze\Analysis\Analysis;
+use Protolyze\Analysis\IgnoredMessage;
 use Protolyze\Capture\SipEvent;
 use Protolyze\Dialog\Dialog;
+use Protolyze\Finding\Finding;
 use Protolyze\Transaction\Transaction;
 
 /**
@@ -43,13 +45,13 @@ final class JsonReport
                 'startedBeforeCapture' => $dialog->startedBeforeCapture(),
                 'end' => self::optional($dialog->end()),
             ], static fn (mixed $value): bool => $value !== null), $analysis->dialogs),
-            'findings' => array_map(static fn ($finding): array => [
+            'findings' => array_map(static fn (Finding $finding): array => [
                 'kind' => $finding->kind->value,
                 'callId' => $finding->callId,
                 'description' => $finding->description,
                 'events' => self::events($finding->events),
             ], $analysis->findings()),
-            'ignored' => array_map(static fn ($ignored): array => [
+            'ignored' => array_map(static fn (IgnoredMessage $ignored): array => [
                 'origin' => $ignored->captured->origin,
                 'reason' => $ignored->reason,
             ], $analysis->ignored),
