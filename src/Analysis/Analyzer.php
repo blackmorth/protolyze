@@ -8,6 +8,7 @@ use Protolyze\Capture\CapturedMessage;
 use Protolyze\Capture\SipEvent;
 use Protolyze\Dialog\Dialog;
 use Protolyze\Dialog\DialogKey;
+use Protolyze\Sip\FieldPool;
 use Protolyze\Sip\InvalidSipMessage;
 use Protolyze\Sip\SipMessage;
 use Protolyze\Transaction\Transaction;
@@ -25,6 +26,7 @@ final class Analyzer
      */
     private const INVITE_DIALOG_METHODS = ['INVITE', 'BYE', 'UPDATE', 'PRACK', 'INFO'];
 
+    private readonly FieldPool $pool;
     /** @var list<SipEvent> */
     private array $events = [];
     /** @var array<string, Transaction> */
@@ -39,6 +41,11 @@ final class Analyzer
     private array $strayAcks = [];
     /** @var list<IgnoredMessage> */
     private array $ignored = [];
+
+    public function __construct()
+    {
+        $this->pool = new FieldPool();
+    }
 
     /**
      * @param iterable<CapturedMessage> $capture
@@ -56,13 +63,13 @@ final class Analyzer
     public function add(CapturedMessage $captured): void
     {
         try {
-            $sip = SipMessage::fromMessage($captured->message);
+            $sip = SipMessage::fromMessage($captured->message, $this->pool);
         } catch (InvalidSipMessage $e) {
-            $this->ignored[] = new IgnoredMessage($captured, $e->getMessage());
+            $this->ignored[] = new IgnoredMessage($captured->origin, $e->getMessage());
 
             return;
         }
-        $event = new SipEvent(\count($this->events), $captured, $sip);
+        $event = new SipEvent(\count($this->events), $sip, $captured->time, $captured->source, $captured->destination, $captured->origin);
         $this->events[] = $event;
         $sip->isRequest() ? $this->addRequest($event) : $this->addResponse($event);
     }

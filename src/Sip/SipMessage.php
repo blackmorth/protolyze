@@ -8,12 +8,11 @@ use UniversalMime\Model\Message;
 
 /**
  * Les champs d'un message SIP qui servent à le rattacher à sa transaction et à son dialogue.
- * Le message complet reste disponible dans $message.
+ * Le message lui-même n'est pas gardé : une capture de plusieurs Go doit tenir en mémoire.
  */
 final class SipMessage
 {
     private function __construct(
-        public readonly Message $message,
         public readonly ?string $method,     // requête seulement
         public readonly ?int $statusCode,    // réponse seulement
         public readonly ?string $reasonPhrase,
@@ -27,9 +26,11 @@ final class SipMessage
     }
 
     /**
+     * @param ?FieldPool $pool partage les valeurs répétées entre les messages d'une même analyse
+     *
      * @throws InvalidSipMessage
      */
-    public static function fromMessage(Message $message): self
+    public static function fromMessage(Message $message, ?FieldPool $pool = null): self
     {
         $startLine = $message->startLine;
         if ($startLine?->protocol !== 'SIP') {
@@ -41,19 +42,19 @@ final class SipMessage
         if (preg_match('/^\s*(\d+)\s+(\S+)\s*$/', $field('CSeq'), $cseq) !== 1) {
             throw new InvalidSipMessage('champ CSeq illisible');
         }
+        $pool ??= new FieldPool();
         $via = $message->headers->get('Via');
 
         return new self(
-            $message,
-            $startLine->method !== null ? strtoupper($startLine->method) : null,
+            $startLine->method !== null ? $pool->string(strtoupper($startLine->method)) : null,
             $startLine->statusCode,
-            $startLine->reasonPhrase,
-            trim($field('Call-ID')),
+            $startLine->reasonPhrase !== null ? $pool->string($startLine->reasonPhrase) : null,
+            $pool->string(trim($field('Call-ID'))),
             (int) $cseq[1],
-            strtoupper($cseq[2]),
-            $via !== null ? Via::parse(HeaderFields::splitList($via->value)[0] ?? '') : null,
-            NameAddress::parse($field('From')),
-            NameAddress::parse($field('To')),
+            $pool->string(strtoupper($cseq[2])),
+            $via !== null ? $pool->via(HeaderFields::splitList($via->value)[0] ?? '') : null,
+            $pool->address($field('From')),
+            $pool->address($field('To')),
         );
     }
 

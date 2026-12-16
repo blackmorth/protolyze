@@ -52,7 +52,7 @@ final class JsonReport
                 'events' => self::events($finding->events),
             ], $analysis->findings()),
             'ignored' => array_map(static fn (IgnoredMessage $ignored): array => [
-                'origin' => $ignored->captured->origin,
+                'origin' => $ignored->origin,
                 'reason' => $ignored->reason,
             ], $analysis->ignored),
         ];

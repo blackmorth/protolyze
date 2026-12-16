@@ -7,14 +7,18 @@ namespace Protolyze\Capture;
 use Protolyze\Sip\SipMessage;
 
 /**
- * Un message SIP de la capture, numéroté dans l'ordre où il a été lu.
+ * Un message SIP de la capture, numéroté dans l'ordre où il a été lu. Il ne garde que les champs utiles à
+ * l'analyse et de quoi relire le message (origin) : garder le message entier coûtait ~6 Ko par message.
  */
 final class SipEvent
 {
     public function __construct(
         public readonly int $index, // à partir de 0
-        public readonly CapturedMessage $captured,
         public readonly SipMessage $sip,
+        public readonly ?\DateTimeImmutable $time = null,
+        public readonly ?string $source = null,
+        public readonly ?string $destination = null,
+        public readonly ?string $origin = null,
     ) {
     }
 
@@ -23,7 +27,7 @@ final class SipEvent
      */
     public function reference(): string
     {
-        return $this->captured->origin ?? '#' . ($this->index + 1);
+        return $this->origin ?? '#' . ($this->index + 1);
     }
 
     /**
@@ -32,7 +36,7 @@ final class SipEvent
      */
     public function describe(): string
     {
-        $time = $this->captured->time?->format('Y-m-d H:i:s.vP');
+        $time = $this->time?->format('Y-m-d H:i:s.vP');
 
         return $this->sip->summary() . ' ' . $this->reference() . ($time !== null ? " {$time}" : '');
     }

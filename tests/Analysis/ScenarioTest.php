@@ -91,6 +91,14 @@ final class ScenarioTest extends TestCase
         self::assertSame('CANCEL', $analysis->transactions[1]->method());
     }
 
+    public function testRepeatedFieldsAreSharedNotCopied(): void
+    {
+        $events = CaptureFixtures::analyze('basic-call')->events;
+
+        self::assertSame($events[0]->sip->from, $events[3]->sip->from);
+        self::assertSame($events[0]->sip->topVia, $events[3]->sip->topVia);
+    }
+
     public function testDialogSeenMidwayStartsBeforeCapture(): void
     {
         $analysis = \Protolyze\Analysis\Analyzer::analyze([CaptureFixtures::message(<<<'SIP'

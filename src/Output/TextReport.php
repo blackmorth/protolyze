@@ -46,7 +46,7 @@ final class TextReport
             $lines[] = "  [{$finding->kind->value}] {$finding->callId} : {$finding->description}";
         }
         foreach ($analysis->ignored as $ignored) {
-            $lines[] = '  [ignoré] ' . ($ignored->captured->origin ?? '?') . " : {$ignored->reason}";
+            $lines[] = '  [ignoré] ' . ($ignored->origin ?? '?') . " : {$ignored->reason}";
         }
 
         return implode("\n", $lines) . "\n";

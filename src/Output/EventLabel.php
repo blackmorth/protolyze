@@ -23,7 +23,7 @@ final class EventLabel
         $to = $event->sip->to->addressOfRecord();
         [$sender, $receiver] = $event->sip->isRequest() ? [$from, $to] : [$to, $from];
 
-        return [$event->captured->source ?? $sender, $event->captured->destination ?? $receiver];
+        return [$event->source ?? $sender, $event->destination ?? $receiver];
     }
 
     /**
@@ -36,9 +36,9 @@ final class EventLabel
             'reference' => $event->reference(),
             'summary' => $event->sip->summary(),
             'cseq' => "{$event->sip->cseqNumber} {$event->sip->cseqMethod}",
-            'time' => $event->captured->time?->format('Y-m-d\TH:i:s.vP'),
-            'source' => $event->captured->source,
-            'destination' => $event->captured->destination,
+            'time' => $event->time?->format('Y-m-d\TH:i:s.vP'),
+            'source' => $event->source,
+            'destination' => $event->destination,
         ], static fn (int|string|null $value): bool => $value !== null);
     }
 }

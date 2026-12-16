@@ -87,8 +87,8 @@ Chaque saut d'un proxy en route forme sa propre transaction : la capture d'un ap
 plusieurs, dans le même dialogue. Les messages doivent arriver dans l'ordre où ils ont circulé. Un même message
 journalisé par l'émetteur et par le récepteur apparaît comme une retransmission.
 
-L'analyse garde chaque message en mémoire (environ 6 Ko par message ; 140 000 messages en 15 s, lecture comprise) :
-sur un gros journal, filtrez d'abord par Call-ID ou par période.
+L'analyse ne garde pas les messages, seulement leurs champs SIP, une seule copie par valeur répétée, et leur
+référence (`origin`) pour les relire : 140 000 messages tiennent en 124 Mo et 10 s, lecture comprise.
 
 Non suivis : les dialogues d'abonnement (SUBSCRIBE/NOTIFY, RFC 6665) et REFER.
 
