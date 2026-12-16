@@ -1,0 +1,62 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Protolyze\Analysis\Analyzer;
+use Protolyze\Capture\CapturedMessage;
+use Protolyze\Capture\ConcatenatedReader;
+use Protolyze\Output\JsonReport;
+use Protolyze\Output\MermaidSequence;
+use Protolyze\Output\TextReport;
+
+foreach ([__DIR__ . '/../vendor/autoload.php', __DIR__ . '/../../../autoload.php'] as $autoload) {
+    if (is_file($autoload)) {
+        require $autoload;
+        break;
+    }
+}
+
+$usage = <<<'TXT'
+    Usage : protolyze [--format=text|json|mermaid] [--call-id=ID] [fichier…]
+    Lit des messages SIP bruts collés les uns aux autres (stdin sans fichier) et rapporte transactions,
+    dialogues et constats : requêtes sans réponse finale, ACK manquants, dialogues sans BYE…
+
+    TXT;
+$options = getopt('h', ['format:', 'call-id:', 'help'], $rest);
+if (isset($options['h']) || isset($options['help'])) {
+    fwrite(STDOUT, $usage);
+    exit(0);
+}
+$format = is_string($options['format'] ?? null) ? $options['format'] : 'text';
+$callId = is_string($options['call-id'] ?? null) ? $options['call-id'] : null;
+$files = array_slice($argv, $rest);
+if (!in_array($format, ['text', 'json', 'mermaid'], true)) {
+    fwrite(STDERR, $usage);
+    exit(2);
+}
+
+$capture = (static function () use ($files, $callId): Generator {
+    $sources = $files === [] ? [ConcatenatedReader::read(STDIN, 'stdin')] : array_map(ConcatenatedReader::readFile(...), $files);
+    foreach ($sources as $source) {
+        foreach ($source as $captured) {
+            /** @var CapturedMessage $captured */
+            if ($callId === null || trim($captured->message->headers->get('Call-ID')?->value ?? '') === $callId) {
+                yield $captured;
+            }
+        }
+    }
+})();
+
+try {
+    $analysis = Analyzer::analyze($capture);
+} catch (Throwable $e) {
+    fwrite(STDERR, 'protolyze : ' . $e->getMessage() . "\n");
+    exit(1);
+}
+
+fwrite(STDOUT, match ($format) {
+    'json' => JsonReport::render($analysis),
+    'mermaid' => MermaidSequence::render($analysis),
+    default => TextReport::render($analysis),
+});
