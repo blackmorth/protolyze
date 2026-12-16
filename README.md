@@ -9,7 +9,7 @@ Ce sont des **constats, pas des diagnostics** : une réponse absente peut venir 
 coupée trop tôt. Chaque constat désigne les messages qui le fondent.
 
 La lecture des messages (formes compactes, corps, multipart, SDP) est confiée à
-[universal-mime](https://github.com/blackmorth/universal-mime) ; Protolyze ne s'occupe que du protocole.
+[universal-mime](https://github.com/blackmorth/universal-mime) (1.6 ou plus) ; Protolyze ne s'occupe que du protocole.
 
 PHP 8.2+.
 
@@ -88,7 +88,7 @@ plusieurs, dans le même dialogue. Les messages doivent arriver dans l'ordre où
 journalisé par l'émetteur et par le récepteur apparaît comme une retransmission.
 
 L'analyse ne garde pas les messages, seulement leurs champs SIP, une seule copie par valeur répétée, et leur
-référence (`origin`) pour les relire : 140 000 messages tiennent en 124 Mo et 10 s, lecture comprise.
+référence (`origin`) pour les relire : 140 000 messages tiennent en 124 Mo et environ 9 s de CPU, lecture comprise.
 
 Non suivis : les dialogues d'abonnement (SUBSCRIBE/NOTIFY, RFC 6665) et REFER.
 
