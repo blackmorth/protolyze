@@ -1,0 +1,10 @@
+# phpstan.neon.dist
+parameters:
+  paths:
+    - src
+    - tests
+  level: max
+includes:
+  - vendor/phpstan/phpstan-strict-rules/rules.neon
+  - vendor/phpstan/phpstan-phpunit/extension.neon
+  - vendor/phpstan/phpstan-phpunit/rules.neon

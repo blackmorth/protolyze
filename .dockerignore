@@ -1,7 +1,0 @@
-.git
-.github
-.gitignore
-coverage
-docs
-vendor
-*.md 
